@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainBoost - Smart Learning Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .subject-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .subject-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .quiz-option {
+            transition: all 0.3s ease;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .quiz-option:hover {
+            border-color: #3b82f6;
+            background-color: #f8fafc;
+        }
+        
+        .quiz-option.selected {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border-color: #3b82f6;
+            transform: scale(1.02);
+        }
+        
+        .progress-bar {
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Dashboard-like styling */
+        .bg-app-bg {
+            background-color: #f8fafc;
+        }
+        
+        .bg-card-bg {
+            background-color: #ffffff;
+        }
+        
+        .shadow-custom {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        .text-primary-blue {
+            color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-app-bg min-h-screen">
+    <!-- Quiz Header (Dashboard Style) -->
+    <header class="flex justify-between items-center px-4 md:px-8 py-4 bg-white shadow-custom sticky top-0 z-10">
+        <button onclick="goToDashboard()" class="text-gray-500 hover:text-primary-blue flex items-center">
+            <i class="fas fa-chevron-left w-5 h-5 mr-1"></i>
+            Back to Dashboard
+        </button>
+        <h2 class="text-lg font-bold text-gray-800 flex items-center">
+            <i class="fas fa-check-square w-5 h-5 mr-2 text-green-500"></i> Knowledge Check Quiz
+        </h2>
+        <div class="text-sm font-medium text-gray-600">
+            Subject: <span id="header-subject-name">Select a subject</span>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Subjects View -->
+        <div id="subjectsView">
+            <div class="text-center mb-12 gradient-bg rounded-3xl shadow-2xl p-12 text-white relative overflow-hidden">
+                <div class="absolute inset-0 bg-black opacity-10"></div>
+                <div class="relative z-10">
+                    <div class="floating inline-block text-6xl mb-6">🧠</div>
+                    <h1 class="text-5xl font-bold mb-4">BrainBoost Quiz</h1>
+                    <p class="text-xl opacity-90 mb-6">Test your knowledge across multiple subjects</p>
+                </div>
+            </div>
+
+            <h2 class="text-4xl font-bold text-center text-gray-800 mb-4">Choose Your Learning Path</h2>
+            <p class="text-center text-gray-600 mb-12 text-lg">Select a subject and let our AI guide your learning journey</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                <!-- Subject cards will be generated here -->
+            </div>
+
+            <!-- ML Features Showcase -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                <h3 class="text-2xl font-bold text-center text-gray-800 mb-8">✨ AI-Powered Learning Features</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center p-6">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-robot text-blue-600 text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-2">Smart Recommendations</h4>
+                        <p class="text-gray-600 text-sm">Get personalized study suggestions based on your performance</p>
+                    </div>
+                    <div class="text-center p-6">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-chart-bar text-green-600 text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-2">Progress Analytics</h4>
+                        <p class="text-gray-600 text-sm">Track your learning journey with detailed insights</p>
+                    </div>
+                    <div class="text-center p-6">
+                        <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-bolt text-purple-600 text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-2">Adaptive Difficulty</h4>
+                        <p class="text-gray-600 text-sm">Questions adjust to your skill level automatically</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz View -->
+        <div id="quizView" class="hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                <!-- Progress Section -->
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-8 space-y-4 sm:space-y-0">
+                    <div class="text-lg font-semibold text-gray-700 flex items-center">
+                        <i class="fas fa-list-ol text-blue-500 mr-2"></i>
+                        <span id="questionCounter">Question 1 of 8</span>
+                    </div>
+                    <div class="flex-1 mx-0 sm:mx-6 w-full sm:w-auto">
+                        <div class="bg-gray-200 rounded-full h-3 shadow-inner">
+                            <div id="progressBar" class="h-3 rounded-full progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="text-lg font-semibold text-purple-600 flex items-center">
+                        <i class="fas fa-book-open mr-2"></i>
+                        <span id="subjectName">Mathematics</span>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8 mb-8 border border-blue-100">
+                    <h2 id="questionText" class="text-2xl font-bold text-gray-800 text-center">What is the derivative of x²?</h2>
+                </div>
+
+                <!-- Options -->
+                <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <!-- Options will be generated here -->
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex flex-col sm:flex-row justify-between space-y-4 sm:space-y-0">
+                    <button id="prevBtn" class="bg-gray-500 text-white px-8 py-4 rounded-xl font-semibold hover:bg-gray-600 transition-all shadow-lg hover:shadow-xl hidden">
+                        <i class="fas fa-arrow-left mr-2"></i>Previous
+                    </button>
+                    <button id="nextBtn" class="bg-blue-500 text-white px-8 py-4 rounded-xl font-semibold hover:bg-blue-600 transition-all shadow-lg hover:shadow-xl pulse-animation">
+                        Next <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                    <button id="submitBtn" class="bg-green-500 text-white px-8 py-4 rounded-xl font-semibold hover:bg-green-600 transition-all shadow-lg hover:shadow-xl hidden">
+                        Submit Quiz <i class="fas fa-paper-plane ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ML Insights Panel -->
+            <div id="mlInsights" class="bg-white rounded-2xl shadow-xl p-6 hidden">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-brain text-purple-500 mr-2"></i>
+                    AI Learning Insights
+                </h3>
+                <div id="insightsContent" class="text-gray-600">
+                    <!-- ML insights will be displayed here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Results View -->
+        <div id="resultsView" class="hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                <div class="text-center">
+                    <!-- Animated Result Icon -->
+                    <div id="resultIcon" class="text-8xl mb-6 floating">🎉</div>
+                    
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">Quiz Completed!</h2>
+                    
+                    <!-- Score Display -->
+                    <div class="inline-block bg-gradient-to-r from-green-400 to-blue-500 text-white text-6xl font-bold rounded-2xl px-8 py-6 shadow-2xl mb-6">
+                        <span id="resultsScore">8/10</span>
+                    </div>
+                    
+                    <p id="resultsFeedback" class="text-xl text-gray-600 mb-8">Excellent! You're mastering this subject!</p>
+
+                    <!-- Results Details -->
+                    <div id="resultsDetails" class="max-w-4xl mx-auto mb-8 text-left space-y-4">
+                        <!-- Results will be generated here -->
+                    </div>
+
+                    <!-- ML Recommendations -->
+                    <div class="bg-gradient-to-r from-purple-50 to-blue-50 rounded-2xl p-8 mb-8 border border-purple-200">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center justify-center">
+                            <i class="fas fa-robot text-purple-500 mr-3"></i>
+                            🤖 Personalized Learning Plan
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div id="strengthsSection" class="bg-white rounded-xl p-6 shadow-lg">
+                                <h4 class="font-bold text-green-600 mb-3 flex items-center">
+                                    <i class="fas fa-check-circle mr-2"></i>Your Strengths
+                                </h4>
+                                <ul id="strengthsList" class="space-y-2 text-gray-700">
+                                    <!-- Strengths will be listed here -->
+                                </ul>
+                            </div>
+                            <div id="improvementsSection" class="bg-white rounded-xl p-6 shadow-lg">
+                                <h4 class="font-bold text-orange-600 mb-3 flex items-center">
+                                    <i class="fas fa-bullseye mr-2"></i>Areas to Improve
+                                </h4>
+                                <ul id="improvementsList" class="space-y-2 text-gray-700">
+                                    <!-- Improvements will be listed here -->
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button onclick="generateStudyPlan()" class="bg-purple-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-600 transition-all shadow-lg">
+                                <i class="fas fa-magic mr-2"></i>Generate Smart Study Plan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+                        <button id="retakeBtn" class="bg-blue-500 text-white px-8 py-4 rounded-xl font-semibold hover:bg-blue-600 transition-all shadow-lg hover:shadow-xl">
+                            <i class="fas fa-redo mr-2"></i>Take Another Quiz
+                        </button>
+                        <button onclick="goToDashboard()" class="bg-gray-500 text-white px-8 py-4 rounded-xl font-semibold hover:bg-gray-600 transition-all shadow-lg hover:shadow-xl">
+                            <i class="fas fa-home mr-2"></i>Back to Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced quiz data with multiple subjects
+        const quizData = {
+            'mathematics': {
+                title: 'Mathematics',
+                icon: '🧮',
+                description: 'Algebra, Calculus, Geometry and more',
+                color: 'from-blue-500 to-cyan-500',
+                questions: [
+                    {
+                        question: 'What is the derivative of f(x) = x³?',
+                        options: ['3x²', 'x²', '3x', '2x²'],
+                        correct: 0,
+                        explanation: 'The derivative of xⁿ is n*xⁿ⁻¹. So for x³, it\'s 3x².',
+                        topic: 'Calculus'
+                    },
+                    {
+                        question: 'Solve for x: 2x + 5 = 15',
+                        options: ['x = 5', 'x = 10', 'x = 7.5', 'x = 5.5'],
+                        correct: 0,
+                        explanation: 'Subtract 5 from both sides: 2x = 10, then divide by 2: x = 5.',
+                        topic: 'Algebra'
+                    },
+                    {
+                        question: 'What is the area of a circle with radius 7?',
+                        options: ['49π', '14π', '28π', '7π'],
+                        correct: 0,
+                        explanation: 'Area = πr² = π(7)² = 49π.',
+                        topic: 'Geometry'
+                    },
+                    {
+                        question: 'What is the value of ∫(2x dx) from 0 to 3?',
+                        options: ['9', '6', '12', '18'],
+                        correct: 0,
+                        explanation: '∫2x dx = x². Evaluate from 0 to 3: 3² - 0² = 9.',
+                        topic: 'Calculus'
+                    }
+                ]
+            },
+            'programming': {
+                title: 'Programming',
+                icon: '💻',
+                description: 'Algorithms, Data Structures, Logic',
+                color: 'from-green-500 to-emerald-500',
+                questions: [
+                    {
+                        question: 'What is the time complexity of binary search?',
+                        options: ['O(log n)', 'O(n)', 'O(n²)', 'O(1)'],
+                        correct: 0,
+                        explanation: 'Binary search halves the search space each iteration, giving O(log n) time complexity.',
+                        topic: 'Algorithms'
+                    },
+                    {
+                        question: 'Which data structure uses LIFO principle?',
+                        options: ['Stack', 'Queue', 'Tree', 'Graph'],
+                        correct: 0,
+                        explanation: 'Stack uses Last-In-First-Out (LIFO) principle.',
+                        topic: 'Data Structures'
+                    },
+                    {
+                        question: 'What does HTML stand for?',
+                        options: ['HyperText Markup Language', 'HighTech Modern Language', 'Hyper Transfer Markup Language', 'Home Tool Markup Language'],
+                        correct: 0,
+                        explanation: 'HTML stands for HyperText Markup Language.',
+                        topic: 'Web Development'
+                    },
+                    {
+                        question: 'Which language is primarily used for data science?',
+                        options: ['Python', 'Java', 'C++', 'Ruby'],
+                        correct: 0,
+                        explanation: 'Python is widely used in data science due to its extensive libraries like Pandas and NumPy.',
+                        topic: 'Programming Languages'
+                    }
+                ]
+            },
+            'physics': {
+                title: 'Physics',
+                icon: '⚡',
+                description: 'Mechanics, Thermodynamics, Electromagnetism',
+                color: 'from-red-500 to-orange-500',
+                questions: [
+                    {
+                        question: 'What is the SI unit of force?',
+                        options: ['Newton', 'Joule', 'Watt', 'Pascal'],
+                        correct: 0,
+                        explanation: 'The SI unit of force is Newton (N).',
+                        topic: 'Mechanics'
+                    },
+                    {
+                        question: 'According to Newton\'s second law, F = ?',
+                        options: ['ma', 'mv', 'm/a', 'm+v'],
+                        correct: 0,
+                        explanation: 'Newton\'s second law states that Force equals mass times acceleration (F=ma).',
+                        topic: 'Mechanics'
+                    },
+                    {
+                        question: 'What is the speed of light in vacuum?',
+                        options: ['3 × 10⁸ m/s', '3 × 10⁶ m/s', '3 × 10⁵ m/s', '3 × 10¹⁰ m/s'],
+                        correct: 0,
+                        explanation: 'The speed of light in vacuum is approximately 3 × 10⁸ meters per second.',
+                        topic: 'Modern Physics'
+                    },
+                    {
+                        question: 'Which law states that energy cannot be created or destroyed?',
+                        options: ['First Law of Thermodynamics', 'Second Law of Thermodynamics', 'Law of Conservation of Energy', 'Ohm\'s Law'],
+                        correct: 2,
+                        explanation: 'The Law of Conservation of Energy states that energy cannot be created or destroyed, only transformed.',
+                        topic: 'Thermodynamics'
+                    }
+                ]
+            },
+            'biology': {
+                title: 'Biology',
+                icon: '🧬',
+                description: 'Cell Biology, Genetics, Ecology',
+                color: 'from-emerald-500 to-green-500',
+                questions: [
+                    {
+                        question: 'What is the powerhouse of the cell?',
+                        options: ['Mitochondria', 'Nucleus', 'Ribosome', 'Golgi Apparatus'],
+                        correct: 0,
+                        explanation: 'Mitochondria are known as the powerhouse of the cell because they produce ATP.',
+                        topic: 'Cell Biology'
+                    },
+                    {
+                        question: 'Which molecule carries genetic information?',
+                        options: ['DNA', 'RNA', 'Protein', 'Lipid'],
+                        correct: 0,
+                        explanation: 'DNA (Deoxyribonucleic Acid) carries the genetic information in most organisms.',
+                        topic: 'Genetics'
+                    },
+                    {
+                        question: 'What process do plants use to make food?',
+                        options: ['Photosynthesis', 'Respiration', 'Digestion', 'Fermentation'],
+                        correct: 0,
+                        explanation: 'Photosynthesis is the process plants use to convert light energy into chemical energy (food).',
+                        topic: 'Plant Biology'
+                    }
+                ]
+            },
+            'chemistry': {
+                title: 'Chemistry',
+                icon: '🧪',
+                description: 'Organic, Inorganic, Physical Chemistry',
+                color: 'from-purple-500 to-pink-500',
+                questions: [
+                    {
+                        question: 'What is the atomic number of Carbon?',
+                        options: ['6', '12', '14', '8'],
+                        correct: 0,
+                        explanation: 'Carbon has 6 protons, so its atomic number is 6.',
+                        topic: 'Periodic Table'
+                    },
+                    {
+                        question: 'What is the chemical formula for water?',
+                        options: ['H₂O', 'HO₂', 'H₂O₂', 'OH'],
+                        correct: 0,
+                        explanation: 'Water is composed of two hydrogen atoms and one oxygen atom: H₂O.',
+                        topic: 'Chemical Formulas'
+                    },
+                    {
+                        question: 'What is the pH of a neutral solution?',
+                        options: ['7', '0', '14', '1'],
+                        correct: 0,
+                        explanation: 'A pH of 7 indicates a neutral solution (neither acidic nor basic).',
+                        topic: 'Acids and Bases'
+                    }
+                ]
+            },
+            'history': {
+                title: 'History',
+                icon: '📜',
+                description: 'World History, Ancient Civilizations',
+                color: 'from-amber-500 to-yellow-500',
+                questions: [
+                    {
+                        question: 'When did World War II end?',
+                        options: ['1945', '1939', '1918', '1950'],
+                        correct: 0,
+                        explanation: 'World War II ended in 1945 with the surrender of Germany and Japan.',
+                        topic: 'Modern History'
+                    },
+                    {
+                        question: 'Which civilization built the pyramids?',
+                        options: ['Ancient Egyptians', 'Romans', 'Greeks', 'Mayans'],
+                        correct: 0,
+                        explanation: 'The Ancient Egyptians built the pyramids as tombs for pharaohs.',
+                        topic: 'Ancient Civilizations'
+                    }
+                ]
+            }
+        };
+
+        // DOM elements
+        const subjectsView = document.getElementById('subjectsView');
+        const quizView = document.getElementById('quizView');
+        const resultsView = document.getElementById('resultsView');
+        const subjectsGrid = document.querySelector('#subjectsView .grid');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const questionCounter = document.getElementById('questionCounter');
+        const subjectName = document.getElementById('subjectName');
+        const progressBar = document.getElementById('progressBar');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultsScore = document.getElementById('resultsScore');
+        const resultsFeedback = document.getElementById('resultsFeedback');
+        const resultsDetails = document.getElementById('resultsDetails');
+        const resultIcon = document.getElementById('resultIcon');
+        const strengthsList = document.getElementById('strengthsList');
+        const improvementsList = document.getElementById('improvementsList');
+        const mlInsights = document.getElementById('mlInsights');
+        const insightsContent = document.getElementById('insightsContent');
+        const retakeBtn = document.getElementById('retakeBtn');
+        const headerSubjectName = document.getElementById('header-subject-name');
+
+        // Quiz state
+        let currentSubject = '';
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let quizScore = 0;
+        let userPerformance = {};
+        let startTime;
+
+        // Function to go back to dashboard
+        function goToDashboard() {
+            // Prefer returning to the in-page dashboard view inside index.html
+            try {
+                // If the user came from the same site, go back in history first
+                if (document.referrer && document.referrer.includes(window.location.hostname)) {
+                    // Attempt history.back(); if that navigates to landing, we still force index#dashboard
+                    window.history.back();
+                    // Also set a timeout to force the right location in case history.back() doesn't land on dashboard
+                    setTimeout(()=>{ window.location.href = 'index.html#dashboard'; }, 250);
+                    return;
+                }
+            } catch (e) {
+                // ignore
+            }
+
+            // Default: navigate to index.html and open dashboard view using hash
+            window.location.href = 'index.html#dashboard';
+        }
+
+        // Initialize the quiz section
+        function initQuizSection() {
+            createSubjectCards();
+            setupEventListeners();
+        }
+
+        function createSubjectCards() {
+            for (const subjectId in quizData) {
+                const subject = quizData[subjectId];
+                const subjectCard = document.createElement('div');
+                subjectCard.className = `subject-card rounded-2xl p-6 cursor-pointer transform hover:scale-105`;
+                subjectCard.innerHTML = `
+                    <div class="text-center">
+                        <div class="w-20 h-20 rounded-full ${subject.color} mx-auto mb-4 flex items-center justify-center text-white text-3xl shadow-lg">
+                            ${subject.icon}
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${subject.title}</h3>
+                        <p class="text-gray-600 mb-4">${subject.description}</p>
+                        <div class="flex justify-between text-sm text-gray-500">
+                            <span>${subject.questions.length} questions</span>
+                            <span class="flex items-center">
+                                <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                Adaptive
+                            </span>
+                        </div>
+                    </div>
+                `;
+                subjectCard.addEventListener('click', () => startQuiz(subjectId));
+                subjectsGrid.appendChild(subjectCard);
+            }
+        }
+
+        function setupEventListeners() {
+            prevBtn.addEventListener('click', showPreviousQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            submitBtn.addEventListener('click', showResults);
+            retakeBtn.addEventListener('click', showSubjectsView);
+        }
+
+        function startQuiz(subjectId) {
+            currentSubject = subjectId;
+            currentQuestionIndex = 0;
+            userAnswers = new Array(quizData[subjectId].questions.length).fill(null);
+            quizScore = 0;
+            userPerformance = { strengths: [], weaknesses: [] };
+            startTime = Date.now();
+            
+            subjectsView.classList.add('hidden');
+            quizView.classList.remove('hidden');
+            resultsView.classList.add('hidden');
+            mlInsights.classList.add('hidden');
+            
+            subjectName.textContent = quizData[subjectId].title;
+            headerSubjectName.textContent = quizData[subjectId].title;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const questions = quizData[currentSubject].questions;
+            const question = questions[currentQuestionIndex];
+            
+            // Update progress
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+            
+            // Update question text
+            questionText.textContent = question.question;
+            
+            // Update options
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'quiz-option p-4 rounded-xl cursor-pointer text-lg font-medium';
+                if (userAnswers[currentQuestionIndex] === index) {
+                    optionElement.classList.add('selected');
+                }
+                optionElement.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center mr-3 font-semibold">
+                            ${String.fromCharCode(65 + index)}
+                        </div>
+                        <span>${option}</span>
+                    </div>
+                `;
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Update buttons
+            prevBtn.classList.toggle('hidden', currentQuestionIndex === 0);
+            nextBtn.classList.toggle('hidden', currentQuestionIndex === questions.length - 1);
+            submitBtn.classList.toggle('hidden', currentQuestionIndex !== questions.length - 1);
+            
+            // Show ML insights for current question
+            showMLInsights();
+        }
+
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestionIndex] = optionIndex;
+            
+            // Update UI
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach((option, index) => {
+                if (index === optionIndex) {
+                    option.classList.add('selected');
+                } else {
+                    option.classList.remove('selected');
+                }
+            });
+        }
+
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        function showNextQuestion() {
+            const questions = quizData[currentSubject].questions;
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            }
+        }
+
+        function showMLInsights() {
+            const questions = quizData[currentSubject].questions;
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // Simulate ML analysis
+            const insights = [
+                "This question tests fundamental concepts in " + currentQuestion.topic,
+                "Students often find this challenging - take your time!",
+                "Related to previous concepts you've mastered",
+                "Consider drawing a diagram to help visualize"
+            ];
+            
+            const randomInsight = insights[Math.floor(Math.random() * insights.length)];
+            
+            insightsContent.innerHTML = `
+                <div class="flex items-start">
+                    <i class="fas fa-lightbulb text-yellow-500 mt-1 mr-3"></i>
+                    <div>
+                        <p class="font-semibold text-gray-800">AI Tip:</p>
+                        <p>${randomInsight}</p>
+                    </div>
+                </div>
+            `;
+            
+            mlInsights.classList.remove('hidden');
+        }
+
+        function showResults() {
+            const questions = quizData[currentSubject].questions;
+            const timeSpent = ((Date.now() - startTime) / 1000 / 60).toFixed(1); // in minutes
+            quizScore = 0;
+            
+            // Calculate score and analyze performance
+            questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    quizScore++;
+                    if (!userPerformance.strengths.includes(question.topic)) {
+                        userPerformance.strengths.push(question.topic);
+                    }
+                } else {
+                    if (!userPerformance.weaknesses.includes(question.topic)) {
+                        userPerformance.weaknesses.push(question.topic);
+                    }
+                }
+            });
+            
+            // Update results view
+            resultsScore.textContent = `${quizScore}/${questions.length}`;
+            
+            // Set feedback and icon based on score
+            const percentage = (quizScore / questions.length) * 100;
+            let feedback, icon;
+            if (percentage >= 90) {
+                feedback = "Outstanding! You've mastered this subject! 🎯";
+                icon = "🏆";
+            } else if (percentage >= 75) {
+                feedback = "Excellent work! You have a strong understanding! ✨";
+                icon = "⭐";
+            } else if (percentage >= 60) {
+                feedback = "Good job! You're on the right track! 📈";
+                icon = "👍";
+            } else if (percentage >= 50) {
+                feedback = "Not bad! Keep practicing to improve! 💪";
+                icon = "📚";
+            } else {
+                feedback = "Keep studying! You'll get there with practice! 🌱";
+                icon = "🎯";
+            }
+            
+            resultsFeedback.textContent = feedback;
+            resultIcon.textContent = icon;
+            
+            // Show question details
+            showResultsDetails();
+            
+            // Generate ML-powered recommendations
+            generateMLRecommendations(timeSpent);
+            
+            // Show results view
+            quizView.classList.add('hidden');
+            resultsView.classList.remove('hidden');
+        }
+
+        function showResultsDetails() {
+            const questions = quizData[currentSubject].questions;
+            resultsDetails.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const isCorrect = userAnswers[index] === question.correct;
+                const resultItem = document.createElement('div');
+                resultItem.className = `p-4 rounded-xl ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`;
+                
+                resultItem.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="font-semibold ${isCorrect ? 'text-green-800' : 'text-red-800'} flex-1">
+                            Q${index + 1}: ${question.question}
+                        </div>
+                        <span class="text-sm font-bold ${isCorrect ? 'text-green-600' : 'text-red-600'} ml-4">
+                            ${isCorrect ? '✓ Correct' : '✗ Incorrect'}
+                        </span>
+                    </div>
+                    <div class="text-sm text-gray-600 mb-2">
+                        <strong>Topic:</strong> ${question.topic}
+                    </div>
+                    ${!isCorrect ? `
+                        <div class="text-sm text-gray-700 mt-2 p-3 bg-white rounded-lg">
+                            <strong>Explanation:</strong> ${question.explanation}
+                        </div>
+                    ` : ''}
+                `;
+                
+                resultsDetails.appendChild(resultItem);
+            });
+        }
+
+        function generateMLRecommendations(timeSpent) {
+            const questions = quizData[currentSubject].questions;
+            
+            // Clear previous lists
+            strengthsList.innerHTML = '';
+            improvementsList.innerHTML = '';
+            
+            // Populate strengths
+            if (userPerformance.strengths.length > 0) {
+                userPerformance.strengths.forEach(strength => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center';
+                    li.innerHTML = `<i class="fas fa-check text-green-500 mr-2"></i>${strength}`;
+                    strengthsList.appendChild(li);
+                });
+            } else {
+                strengthsList.innerHTML = '<li class="text-gray-500">Keep practicing to build strengths!</li>';
+            }
+            
+            // Populate improvements with ML-powered suggestions
+            if (userPerformance.weaknesses.length > 0) {
+                userPerformance.weaknesses.forEach(weakness => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center';
+                    li.innerHTML = `<i class="fas fa-bullseye text-orange-500 mr-2"></i>${weakness}`;
+                    improvementsList.appendChild(li);
+                });
+                
+                // Add ML-generated study suggestions
+                const additionalTips = [
+                    "Practice with interactive simulations",
+                    "Watch video explanations on this topic",
+                    "Try solving more complex problems",
+                    "Join study groups for peer learning"
+                ];
+                
+                additionalTips.forEach(tip => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center text-sm text-gray-600';
+                    li.innerHTML = `<i class="fas fa-star text-purple-500 mr-2"></i>${tip}`;
+                    improvementsList.appendChild(li);
+                });
+            } else {
+                improvementsList.innerHTML = '<li class="text-gray-500">Excellent! No major areas need improvement.</li>';
+            }
+            
+            // Add time analysis
+            const timeAnalysis = document.createElement('li');
+            timeAnalysis.className = 'flex items-center text-sm text-blue-600 font-semibold';
+            timeAnalysis.innerHTML = `<i class="fas fa-clock mr-2"></i>Time spent: ${timeSpent} minutes`;
+            improvementsList.appendChild(timeAnalysis);
+        }
+
+        function generateStudyPlan() {
+            alert('🚀 Generating your personalized AI study plan...\n\nBased on your performance, we recommend:\n\n• 30 minutes daily practice on weak areas\n• Interactive quizzes every other day\n• Weekly progress assessments\n• Video tutorials for complex topics\n\nYour study plan has been saved!');
+        }
+
+        function showSubjectsView() {
+            subjectsView.classList.remove('hidden');
+            quizView.classList.add('hidden');
+            resultsView.classList.add('hidden');
+        }
+
+        // Initialize the quiz when the page loads
+        document.addEventListener('DOMContentLoaded', initQuizSection);
+    </script>
+</body>
+</html>
