@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learnly - Professor & Student Interaction</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .hidden-view {
+            display: none;
+        }
+        
+        .professor-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .professor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .at-risk-student {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .on-track-student {
+            border-left: 4px solid #10b981;
+        }
+        
+        .mastery-indicator {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e5e7eb;
+            overflow: hidden;
+        }
+        
+        .mastery-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .mastery-high {
+            background-color: #10b981;
+        }
+        
+        .mastery-medium {
+            background-color: #f59e0b;
+        }
+        
+        .mastery-low {
+            background-color: #ef4444;
+        }
+        
+        .student-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .assignment-submitted {
+            background-color: #dbeafe;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .assignment-graded {
+            background-color: #dcfce7;
+            border-left: 4px solid #10b981;
+        }
+        
+        .assignment-late {
+            background-color: #fef2f2;
+            border-left: 4px solid #ef4444;
+        }
+        
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            word-wrap: break-word;
+        }
+        
+        .message-professor {
+            background-color: #3b82f6;
+            color: white;
+            border-bottom-left-radius: 4px;
+            align-self: flex-start;
+        }
+        
+        .message-student {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            border-bottom-right-radius: 4px;
+            align-self: flex-end;
+        }
+        
+        .discussion-post {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            background-color: white;
+        }
+        
+        .discussion-post:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .group-workspace {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            padding: 12px 16px;
+            background-color: #e5e7eb;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            align-self: flex-start;
+            max-width: 70px;
+        }
+        
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background-color: #4b5563;
+            border-radius: 50%;
+            display: inline-block;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-sm py-4 px-6 flex justify-between items-center">
+        <div class="flex items-center">
+            <i data-lucide="brain-circuit" class="w-6 h-6 text-blue-600 mr-2"></i>
+            <span class="text-xl font-bold text-gray-800">Learnly</span>
+        </div>
+        <div class="flex space-x-4 items-center">
+            <a href="index.html#dashboard" class="text-sm text-gray-600 hover:underline mr-4">← Back to Dashboard</a>
+            <button id="student-view-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition">
+                Student View
+            </button>
+            <button id="professor-view-btn" class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg font-medium hover:bg-gray-300 transition">
+                Professor View
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Student View (Default) -->
+        <div id="student-view" class="space-y-8">
+            <!-- Student Dashboard Header -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h1 class="text-2xl font-bold text-gray-800 mb-2">Welcome back, Alex!</h1>
+                <p class="text-gray-600">You're making great progress in your courses. Keep it up!</p>
+            </div>
+            
+            <!-- Communication Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Professor Announcements -->
+                <div class="professor-card lg:col-span-2">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">Professor Announcements</h2>
+                        <button class="text-blue-600 hover:text-blue-800 text-sm font-medium" onclick="viewAllAnnouncements()">
+                            View All
+                        </button>
+                    </div>
+                    <div id="announcements-container" class="space-y-4">
+                        <!-- Announcements will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Direct Messaging -->
+                <div class="professor-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">Message Professor</h2>
+                        <button class="text-blue-600 hover:text-blue-800 text-sm font-medium" onclick="viewMessageHistory()">
+                            View History
+                        </button>
+                    </div>
+                    <div id="message-container" class="mb-4 h-48 overflow-y-auto p-2 bg-gray-50 rounded-lg flex flex-col space-y-2">
+                        <!-- Messages will appear here -->
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="text" id="message-input" placeholder="Type your message..." class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button id="send-message-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition" onclick="sendMessage()">
+                            Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Assignments & Feedback -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Assignment Center -->
+                <div class="professor-card">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Assignment Center</h2>
+                    <div id="assignments-container" class="space-y-4">
+                        <!-- Assignments will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Discussion Forums -->
+                <div class="professor-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">Discussion Forum</h2>
+                        <button class="text-blue-600 hover:text-blue-800 text-sm font-medium" onclick="viewAllDiscussions()">
+                            View All Topics
+                        </button>
+                    </div>
+                    <div id="discussions-container" class="space-y-4">
+                        <!-- Discussions will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Group Project Workspace -->
+            <div class="professor-card">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Group Project: Renewable Energy Solutions</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="group-workspace">
+                        <h3 class="font-semibold text-gray-800 mb-2">Team Members</h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Team member" class="student-avatar">
+                                <span>Alex Johnson (You)</span>
+                            </li>
+                            <li class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Team member" class="student-avatar">
+                                <span>Jamie Smith</span>
+                            </li>
+                            <li class="flex items-center space-x-2">
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" alt="Team member" class="student-avatar">
+                                <span>Taylor Brown</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="group-workspace">
+                        <h3 class="font-semibold text-gray-800 mb-2">Project Files</h3>
+                        <ul id="project-files" class="space-y-2">
+                            <!-- Files will be loaded here -->
+                        </ul>
+                        <input type="file" id="file-upload" class="hidden" onchange="uploadFile()">
+                        <button onclick="document.getElementById('file-upload').click()" class="mt-3 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition w-full">
+                            Upload File
+                        </button>
+                    </div>
+                    <div class="group-workspace">
+                        <h3 class="font-semibold text-gray-800 mb-2">Next Meeting</h3>
+                        <p class="text-gray-600 mb-2">Friday, November 10, 2023</p>
+                        <p class="text-gray-600 mb-4">3:00 PM - 4:30 PM (Zoom)</p>
+                        <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 transition w-full" onclick="joinMeeting()">
+                            Join Meeting
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Professor View -->
+        <div id="professor-view" class="hidden-view space-y-8">
+            <!-- Professor Dashboard Header -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h1 class="text-2xl font-bold text-gray-800 mb-2">Professor Dashboard</h1>
+                <p class="text-gray-600">Monitor your class progress and engage with students.</p>
+            </div>
+            
+            <!-- Class Progress Overview -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <div class="professor-card">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Average Quiz Score</h3>
+                    <p class="text-3xl font-bold text-blue-600">84%</p>
+                    <p class="text-sm text-gray-500 mt-1">+2% from last week</p>
+                </div>
+                <div class="professor-card">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Module Completion</h3>
+                    <p class="text-3xl font-bold text-green-600">76%</p>
+                    <p class="text-sm text-gray-500 mt-1">5 modules completed</p>
+                </div>
+                <div class="professor-card">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Avg. Study Time</h3>
+                    <p class="text-3xl font-bold text-purple-600">3.2h</p>
+                    <p class="text-sm text-gray-500 mt-1">Per student per week</p>
+                </div>
+                <div class="professor-card">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">At-Risk Students</h3>
+                    <p class="text-3xl font-bold text-red-600">3</p>
+                    <p class="text-sm text-gray-500 mt-1">Need intervention</p>
+                </div>
+            </div>
+            
+            <!-- At-Risk Student Identification -->
+            <div class="professor-card">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Students Needing Attention</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 text-gray-600 font-medium">Student</th>
+                                <th class="text-left py-3 text-gray-600 font-medium">Risk Factors</th>
+                                <th class="text-left py-3 text-gray-600 font-medium">Last Activity</th>
+                                <th class="text-left py-3 text-gray-600 font-medium">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="at-risk-students">
+                            <!-- At-risk students will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Concept Mastery Matrix -->
+            <div class="professor-card">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Concept Mastery Matrix</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 text-gray-600 font-medium">Student</th>
+                                <th class="text-left py-3 text-gray-600 font-medium">Fractions</th>
+                                <th class="text-left py-3 text-gray-600 font-medium">Algebra</th>
+                                <th class="text-left py-3 text-gray-600 font-medium">Geometry</th>
+                                <th class="text-left py-3 text-gray-600 font-medium">Calculus</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mastery-matrix">
+                            <!-- Mastery matrix will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Communication Hub -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Course Announcements -->
+                <div class="professor-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">Course Announcements</h2>
+                        <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 transition" onclick="showAnnouncementModal()">
+                            New Announcement
+                        </button>
+                    </div>
+                    <div id="professor-announcements" class="space-y-4">
+                        <!-- Professor announcements will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Help Request Inbox -->
+                <div class="professor-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">Help Requests</h2>
+                        <button class="text-blue-600 hover:text-blue-800 text-sm font-medium" onclick="viewAllHelpRequests()">
+                            View All
+                        </button>
+                    </div>
+                    <div id="help-requests" class="space-y-4">
+                        <!-- Help requests will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Assignment Management -->
+            <div class="professor-card">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gray-800">Assignment Management</h2>
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 transition" onclick="showAssignmentModal()">
+                        Create New Assignment
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 text-gray-600 font-medium">Assignment</th>
+                                <th class="text-left py-3 text-gray-600 font-medium">Due Date</th>
+                                <th class="text-left py-3 text-gray-600 font-medium">Submissions</th>
+                                <th class="text-left py-3 text-gray-600 font-medium">Status</th>
+                                <th class="text-left py-3 text-gray-600 font-medium">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignments-table">
+                            <!-- Assignments table will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Announcement Modal -->
+    <div id="announcement-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md m-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Create Announcement</h3>
+                <button onclick="hideAnnouncementModal()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="announcement-title" placeholder="Announcement Title" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <textarea id="announcement-content" placeholder="Announcement Content" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+                <div class="flex justify-end space-x-3">
+                    <button onclick="hideAnnouncementModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition">
+                        Cancel
+                    </button>
+                    <button onclick="createAnnouncement()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                        Publish
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assignment Modal -->
+    <div id="assignment-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md m-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Create Assignment</h3>
+                <button onclick="hideAssignmentModal()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="assignment-title" placeholder="Assignment Title" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <textarea id="assignment-description" placeholder="Assignment Description" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+                <input type="date" id="assignment-due-date" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <div class="flex justify-end space-x-3">
+                    <button onclick="hideAssignmentModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition">
+                        Cancel
+                    </button>
+                    <button onclick="createAssignment()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                        Create
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Student Modal -->
+    <div id="message-student-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md m-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Message Student</h3>
+                <button onclick="hideMessageStudentModal()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div id="selected-student-info" class="p-3 bg-gray-50 rounded-lg">
+                    <!-- Student info will be loaded here -->
+                </div>
+                <textarea id="professor-message" placeholder="Type your message to the student..." rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+                <div class="flex justify-end space-x-3">
+                    <button onclick="hideMessageStudentModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition">
+                        Cancel
+                    </button>
+                    <button onclick="sendMessageToStudent()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                        Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Data storage
+        let announcements = [
+            {
+                id: 1,
+                title: "Midterm Exam Schedule",
+                content: "The midterm exam will be held next Friday. Please review chapters 1-5 and complete the practice problems.",
+                date: "2 days ago",
+                type: "info"
+            },
+            {
+                id: 2,
+                title: "Office Hours Change",
+                content: "My office hours for this week will be moved to Thursday 2-4 PM due to a department meeting.",
+                date: "1 week ago",
+                type: "warning"
+            }
+        ];
+        
+        let assignments = [
+            {
+                id: 1,
+                title: "Essay: The Industrial Revolution",
+                dueDate: "2023-10-15",
+                submissions: 24,
+                totalStudents: 30,
+                status: "grading",
+                description: "Write a 1500-word essay on the impact of the Industrial Revolution on modern society.",
+                studentStatus: "submitted"
+            },
+            {
+                id: 2,
+                title: "Math Problem Set #3",
+                dueDate: "2023-10-10",
+                submissions: 28,
+                totalStudents: 30,
+                status: "completed",
+                description: "Complete problems 1-15 from chapter 3 on derivatives.",
+                studentStatus: "graded",
+                grade: "92%",
+                feedback: "Excellent work on the derivative problems!"
+            },
+            {
+                id: 3,
+                title: "Research Paper Proposal",
+                dueDate: "2023-11-05",
+                submissions: 0,
+                totalStudents: 30,
+                status: "open",
+                description: "Submit a 500-word proposal for your research paper topic.",
+                studentStatus: "pending"
+            }
+        ];
+        
+        let messages = [
+            {
+                id: 1,
+                sender: "professor",
+                content: "Hi Alex, I noticed you did well on the last quiz. Great job!",
+                timestamp: "2023-10-20T10:30:00"
+            },
+            {
+                id: 2,
+                sender: "student",
+                content: "Thank you! I'm still struggling with the quadratic formula applications though.",
+                timestamp: "2023-10-20T10:35:00"
+            },
+            {
+                id: 3,
+                sender: "professor",
+                content: "Let's schedule a quick session to go over that. Are you free tomorrow at 3 PM?",
+                timestamp: "2023-10-20T10:40:00"
+            }
+        ];
+        
+        let discussions = [
+            {
+                id: 1,
+                title: "Help with Calculus Problem",
+                content: "I'm stuck on problem 15 from chapter 3. Can anyone explain how to approach it?",
+                author: "Sarah Johnson",
+                date: "2 hours ago",
+                replies: 5
+            },
+            {
+                id: 2,
+                title: "Study Group for Midterm",
+                content: "Anyone interested in forming a study group for the history midterm? We could meet on Zoom.",
+                author: "Michael Chen",
+                date: "1 day ago",
+                replies: 8
+            }
+        ];
+        
+        let projectFiles = [
+            { name: "Research Outline.docx", url: "#" },
+            { name: "Data Analysis.xlsx", url: "#" },
+            { name: "Presentation Draft.pptx", url: "#" }
+        ];
+        
+        let students = [
+            {
+                id: 1,
+                name: "Michael Chen",
+                email: "michael.chen@email.com",
+                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
+                riskFactors: ["Low Quiz Scores", "High Frustration", "Missed Deadlines"],
+                lastActivity: "2 days ago",
+                mastery: {
+                    fractions: 65,
+                    algebra: 42,
+                    geometry: 38,
+                    calculus: 25
+                }
+            },
+            {
+                id: 2,
+                name: "Jessica Williams",
+                email: "jessica.w@email.com",
+                avatar: "https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
+                riskFactors: ["Stagnant Progress", "Low Engagement"],
+                lastActivity: "5 days ago",
+                mastery: {
+                    fractions: 45,
+                    algebra: 60,
+                    geometry: 52,
+                    calculus: 48
+                }
+            },
+            {
+                id: 3,
+                name: "Alex Johnson",
+                email: "alex.johnson@email.com",
+                avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
+                riskFactors: [],
+                lastActivity: "Today",
+                mastery: {
+                    fractions: 95,
+                    algebra: 88,
+                    geometry: 72,
+                    calculus: 45
+                }
+            },
+            {
+                id: 4,
+                name: "Sarah Miller",
+                email: "sarah.miller@email.com",
+                avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
+                riskFactors: [],
+                lastActivity: "Today",
+                mastery: {
+                    fractions: 92,
+                    algebra: 96,
+                    geometry: 89,
+                    calculus: 78
+                }
+            }
+        ];
+        
+        let helpRequests = [
+            {
+                id: 1,
+                title: "Struggling with Calculus",
+                content: "I'm having trouble understanding the applications of derivatives in optimization problems. The examples in the textbook aren't helping.",
+                student: "Michael Chen",
+                date: "Today",
+                status: "pending"
+            },
+            {
+                id: 2,
+                title: "Need more practice problems",
+                content: "I've completed all the assigned problems but feel like I need more practice with quadratic equations before the quiz.",
+                student: "Sarah Miller",
+                date: "2 days ago",
+                status: "pending"
+            }
+        ];
+        
+        let selectedStudent = null;
+        
+        // View switching functionality
+        document.getElementById('student-view-btn').addEventListener('click', function() {
+            document.getElementById('student-view').classList.remove('hidden-view');
+            document.getElementById('professor-view').classList.add('hidden-view');
+            this.classList.add('bg-blue-600', 'text-white');
+            this.classList.remove('bg-gray-200', 'text-gray-800');
+            document.getElementById('professor-view-btn').classList.remove('bg-purple-600', 'text-white');
+            document.getElementById('professor-view-btn').classList.add('bg-gray-200', 'text-gray-800');
+        });
+        
+        document.getElementById('professor-view-btn').addEventListener('click', function() {
+            document.getElementById('professor-view').classList.remove('hidden-view');
+            document.getElementById('student-view').classList.add('hidden-view');
+            this.classList.add('bg-purple-600', 'text-white');
+            this.classList.remove('bg-gray-200', 'text-gray-800');
+            document.getElementById('student-view-btn').classList.remove('bg-blue-600', 'text-white');
+            document.getElementById('student-view-btn').classList.add('bg-gray-200', 'text-gray-800');
+            loadProfessorData();
+        });
+        
+        // Initialize with student view active
+        document.getElementById('student-view-btn').classList.add('bg-blue-600', 'text-white');
+        document.getElementById('professor-view-btn').classList.add('bg-gray-200', 'text-gray-800');
+        
+        // Load initial data
+        loadStudentData();
+        
+        // Student View Functions
+        function loadStudentData() {
+            loadAnnouncements();
+            loadMessages();
+            loadAssignments();
+            loadDiscussions();
+            loadProjectFiles();
+        }
+        
+        function loadAnnouncements() {
+            const container = document.getElementById('announcements-container');
+            container.innerHTML = '';
+            
+            announcements.forEach(announcement => {
+                const bgColor = announcement.type === 'warning' ? 'bg-yellow-50 border-yellow-500' : 'bg-blue-50 border-blue-500';
+                
+                const announcementElement = document.createElement('div');
+                announcementElement.className = `p-4 ${bgColor} rounded-lg border-l-4 fade-in`;
+                announcementElement.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <h3 class="font-semibold text-gray-800">${announcement.title}</h3>
+                        <span class="text-xs text-gray-500">${announcement.date}</span>
+                    </div>
+                    <p class="text-gray-600 mt-2 text-sm">${announcement.content}</p>
+                `;
+                container.appendChild(announcementElement);
+            });
+        }
+        
+        function loadMessages() {
+            const container = document.getElementById('message-container');
+            container.innerHTML = '';
+            
+            // Sort messages by timestamp
+            messages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            messages.forEach(message => {
+                const messageElement = document.createElement('div');
+                messageElement.className = `message-bubble ${message.sender === 'professor' ? 'message-professor' : 'message-student'} fade-in`;
+                messageElement.textContent = message.content;
+                container.appendChild(messageElement);
+            });
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            
+            if (message === '') return;
+            
+            // Add student message
+            const newMessage = {
+                id: messages.length + 1,
+                sender: 'student',
+                content: message,
+                timestamp: new Date().toISOString()
+            };
+            
+            messages.push(newMessage);
+            loadMessages();
+            input.value = '';
+            
+            // Show typing indicator
+            const container = document.getElementById('message-container');
+            const typingElement = document.createElement('div');
+            typingElement.className = 'typing-indicator';
+            typingElement.innerHTML = '<span></span><span></span><span></span>';
+            container.appendChild(typingElement);
+            container.scrollTop = container.scrollHeight;
+            
+            // Simulate professor response after delay
+            setTimeout(() => {
+                // Remove typing indicator
+                container.removeChild(typingElement);
+                
+                // Add professor response
+                const responses = [
+                    "Thanks for your message! How can I help you with your studies today?",
+                    "That's a great question. Let me think about the best way to explain this concept.",
+                    "I appreciate you reaching out. Have you tried reviewing the examples in chapter 4?",
+                    "I can see you're putting in good effort. Let's schedule some time to go over this in more detail.",
+                    "That's an interesting point. What specific part are you finding challenging?"
+                ];
+                
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                
+                const responseMessage = {
+                    id: messages.length + 1,
+                    sender: 'professor',
+                    content: randomResponse,
+                    timestamp: new Date().toISOString()
+                };
+                
+                messages.push(responseMessage);
+                loadMessages();
+            }, 2000);
+        }
+        
+        // Allow sending message with Enter key
+        document.getElementById('message-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        function loadAssignments() {
+            const container = document.getElementById('assignments-container');
+            container.innerHTML = '';
+            
+            assignments.forEach(assignment => {
+                let statusClass, statusText, statusBadge;
+                
+                if (assignment.studentStatus === 'submitted') {
+                    statusClass = 'assignment-submitted';
+                    statusText = 'Submitted';
+                    statusBadge = 'bg-blue-100 text-blue-800';
+                } else if (assignment.studentStatus === 'graded') {
+                    statusClass = 'assignment-graded';
+                    statusText = `Graded: ${assignment.grade}`;
+                    statusBadge = 'bg-green-100 text-green-800';
+                } else {
+                    statusClass = '';
+                    statusText = 'Pending';
+                    statusBadge = 'bg-gray-100 text-gray-800';
+                }
+                
+                const assignmentElement = document.createElement('div');
+                assignmentElement.className = `${statusClass} p-4 rounded-lg fade-in`;
+                assignmentElement.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-semibold text-gray-800">${assignment.title}</h3>
+                        <span class="text-xs font-medium ${statusBadge} px-2 py-1 rounded">${statusText}</span>
+                    </div>
+                    <p class="text-gray-600 text-sm mt-1">Due: ${new Date(assignment.dueDate).toLocaleDateString()}</p>
+                    ${assignment.feedback ? `<p class="text-gray-600 text-sm mt-1">Feedback: ${assignment.feedback}</p>` : ''}
+                    ${assignment.studentStatus === 'graded' ? 
+                        `<button class="text-blue-600 text-sm font-medium mt-2 hover:text-blue-800" onclick="viewFeedback(${assignment.id})">
+                            View Detailed Feedback
+                        </button>` : ''
+                    }
+                `;
+                container.appendChild(assignmentElement);
+            });
+        }
+        
+        function viewFeedback(assignmentId) {
+            const assignment = assignments.find(a => a.id === assignmentId);
+            if (assignment && assignment.feedback) {
+                alert(`Detailed Feedback for ${assignment.title}:\n\n${assignment.feedback}\n\nGrade: ${assignment.grade}`);
+            }
+        }
+        
+        function loadDiscussions() {
+            const container = document.getElementById('discussions-container');
+            container.innerHTML = '';
+            
+            discussions.forEach(discussion => {
+                const discussionElement = document.createElement('div');
+                discussionElement.className = 'discussion-post fade-in';
+                discussionElement.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-semibold text-gray-800">${discussion.title}</h3>
+                        <span class="text-xs text-gray-500">${discussion.date}</span>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-3">${discussion.content}</p>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">By: ${discussion.author}</span>
+                        <div class="flex space-x-2">
+                            <span class="text-gray-500">${discussion.replies} replies</span>
+                            <button class="text-blue-600 hover:text-blue-800" onclick="replyToDiscussion(${discussion.id})">Reply</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(discussionElement);
+            });
+        }
+        
+        function replyToDiscussion(discussionId) {
+            const reply = prompt("Enter your reply:");
+            if (reply && reply.trim() !== '') {
+                const discussion = discussions.find(d => d.id === discussionId);
+                if (discussion) {
+                    discussion.replies++;
+                    alert("Your reply has been posted!");
+                    loadDiscussions();
+                }
+            }
+        }
+        
+        function loadProjectFiles() {
+            const container = document.getElementById('project-files');
+            container.innerHTML = '';
+            
+            projectFiles.forEach(file => {
+                const fileElement = document.createElement('li');
+                fileElement.className = 'flex justify-between items-center fade-in';
+                fileElement.innerHTML = `
+                    <span class="text-sm">${file.name}</span>
+                    <button class="text-blue-600 text-sm hover:text-blue-800" onclick="downloadFile('${file.name}')">Download</button>
+                `;
+                container.appendChild(fileElement);
+            });
+        }
+        
+        function uploadFile() {
+            const fileInput = document.getElementById('file-upload');
+            const file = fileInput.files[0];
+            
+            if (file) {
+                const newFile = {
+                    name: file.name,
+                    url: URL.createObjectURL(file)
+                };
+                
+                projectFiles.push(newFile);
+                loadProjectFiles();
+                alert(`File "${file.name}" uploaded successfully!`);
+                
+                // Reset file input
+                fileInput.value = '';
+            }
+        }
+        
+        function downloadFile(filename) {
+            alert(`Downloading ${filename}...`);
+            // In a real application, this would trigger an actual download
+        }
+        
+        function joinMeeting() {
+            alert("Joining Zoom meeting...");
+            // In a real application, this would open the Zoom meeting
+        }
+        
+        function viewAllAnnouncements() {
+            alert("Showing all announcements...");
+        }
+        
+        function viewMessageHistory() {
+            alert("Showing message history...");
+        }
+        
+        function viewAllDiscussions() {
+            alert("Showing all discussion topics...");
+        }
+        
+        // Professor View Functions
+        function loadProfessorData() {
+            loadAtRiskStudents();
+            loadMasteryMatrix();
+            loadProfessorAnnouncements();
+            loadHelpRequests();
+            loadAssignmentsTable();
+        }
+        
+        function loadAtRiskStudents() {
+            const container = document.getElementById('at-risk-students');
+            container.innerHTML = '';
+            
+            const atRiskStudents = students.filter(student => student.riskFactors.length > 0);
+            
+            atRiskStudents.forEach(student => {
+                const studentElement = document.createElement('tr');
+                studentElement.className = 'border-b border-gray-100 fade-in';
+                studentElement.innerHTML = `
+                    <td class="py-3">
+                        <div class="flex items-center space-x-3">
+                            <img src="${student.avatar}" alt="Student" class="student-avatar">
+                            <div>
+                                <p class="font-medium text-gray-800">${student.name}</p>
+                                <p class="text-sm text-gray-500">${student.email}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3">
+                        <div class="flex flex-wrap gap-1">
+                            ${student.riskFactors.map(factor => 
+                                `<span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">${factor}</span>`
+                            ).join('')}
+                        </div>
+                    </td>
+                    <td class="py-3 text-gray-600">${student.lastActivity}</td>
+                    <td class="py-3">
+                        <button class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition" onclick="openMessageStudentModal(${student.id})">
+                            Send Message
+                        </button>
+                    </td>
+                `;
+                container.appendChild(studentElement);
+            });
+        }
+        
+        function loadMasteryMatrix() {
+            const container = document.getElementById('mastery-matrix');
+            container.innerHTML = '';
+            
+            students.forEach(student => {
+                const studentElement = document.createElement('tr');
+                studentElement.className = 'border-b border-gray-100 fade-in';
+                
+                studentElement.innerHTML = `
+                    <td class="py-3 font-medium text-gray-800">${student.name}</td>
+                    <td class="py-3">
+                        <div class="mastery-indicator">
+                            <div class="mastery-fill ${getMasteryClass(student.mastery.fractions)}" style="width: ${student.mastery.fractions}%"></div>
+                        </div>
+                    </td>
+                    <td class="py-3">
+                        <div class="mastery-indicator">
+                            <div class="mastery-fill ${getMasteryClass(student.mastery.algebra)}" style="width: ${student.mastery.algebra}%"></div>
+                        </div>
+                    </td>
+                    <td class="py-3">
+                        <div class="mastery-indicator">
+                            <div class="mastery-fill ${getMasteryClass(student.mastery.geometry)}" style="width: ${student.mastery.geometry}%"></div>
+                        </div>
+                    </td>
+                    <td class="py-3">
+                        <div class="mastery-indicator">
+                            <div class="mastery-fill ${getMasteryClass(student.mastery.calculus)}" style="width: ${student.mastery.calculus}%"></div>
+                        </div>
+                    </td>
+                `;
+                container.appendChild(studentElement);
+            });
+        }
+        
+        function getMasteryClass(score) {
+            if (score >= 80) return 'mastery-high';
+            if (score >= 60) return 'mastery-medium';
+            return 'mastery-low';
+        }
+        
+        function loadProfessorAnnouncements() {
+            const container = document.getElementById('professor-announcements');
+            container.innerHTML = '';
+            
+            announcements.forEach(announcement => {
+                const bgColor = announcement.type === 'warning' ? 'bg-yellow-50' : 'bg-blue-50';
+                
+                const announcementElement = document.createElement('div');
+                announcementElement.className = `p-4 ${bgColor} rounded-lg fade-in`;
+                announcementElement.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <h3 class="font-semibold text-gray-800">${announcement.title}</h3>
+                        <span class="text-xs text-gray-500">${announcement.date}</span>
+                    </div>
+                    <p class="text-gray-600 mt-2 text-sm">${announcement.content}</p>
+                    <div class="flex justify-between items-center mt-3">
+                        <span class="text-xs text-gray-500">Sent to all students</span>
+                        <div class="flex space-x-2">
+                            <button class="text-blue-600 text-sm hover:text-blue-800">Edit</button>
+                            <button class="text-red-600 text-sm hover:text-red-800" onclick="deleteAnnouncement(${announcement.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(announcementElement);
+            });
+        }
+        
+        function loadHelpRequests() {
+            const container = document.getElementById('help-requests');
+            container.innerHTML = '';
+            
+            helpRequests.forEach(request => {
+                const requestElement = document.createElement('div');
+                requestElement.className = 'p-4 border border-gray-200 rounded-lg fade-in';
+                requestElement.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-semibold text-gray-800">${request.title}</h3>
+                        <span class="text-xs text-gray-500">${request.date}</span>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-3">"${request.content}"</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">From: ${request.student}</span>
+                        <div class="flex space-x-2">
+                            <button class="text-blue-600 text-sm hover:text-blue-800" onclick="replyToHelpRequest(${request.id})">Reply</button>
+                            <button class="text-green-600 text-sm hover:text-green-800" onclick="adjustLearningPath(${request.id})">Adjust Path</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(requestElement);
+            });
+        }
+        
+        function loadAssignmentsTable() {
+            const container = document.getElementById('assignments-table');
+            container.innerHTML = '';
+            
+            assignments.forEach(assignment => {
+                let statusBadge, statusText;
+                
+                if (assignment.status === 'grading') {
+                    statusBadge = 'bg-green-100 text-green-800';
+                    statusText = 'Grading';
+                } else if (assignment.status === 'completed') {
+                    statusBadge = 'bg-blue-100 text-blue-800';
+                    statusText = 'Completed';
+                } else {
+                    statusBadge = 'bg-yellow-100 text-yellow-800';
+                    statusText = 'Open';
+                }
+                
+                const assignmentElement = document.createElement('tr');
+                assignmentElement.className = 'border-b border-gray-100 fade-in';
+                assignmentElement.innerHTML = `
+                    <td class="py-3 font-medium text-gray-800">${assignment.title}</td>
+                    <td class="py-3 text-gray-600">${new Date(assignment.dueDate).toLocaleDateString()}</td>
+                    <td class="py-3 text-gray-600">${assignment.submissions}/${assignment.totalStudents}</td>
+                    <td class="py-3">
+                        <span class="${statusBadge} text-xs px-2 py-1 rounded">${statusText}</span>
+                    </td>
+                    <td class="py-3">
+                        <div class="flex space-x-2">
+                            <button class="text-blue-600 text-sm hover:text-blue-800" onclick="gradeAssignment(${assignment.id})">Grade</button>
+                            <button class="text-gray-600 text-sm hover:text-gray-800" onclick="editAssignment(${assignment.id})">Edit</button>
+                        </div>
+                    </td>
+                `;
+                container.appendChild(assignmentElement);
+            });
+        }
+        
+        // Modal Functions
+        function showAnnouncementModal() {
+            document.getElementById('announcement-modal').classList.remove('hidden');
+        }
+        
+        function hideAnnouncementModal() {
+            document.getElementById('announcement-modal').classList.add('hidden');
+            document.getElementById('announcement-title').value = '';
+            document.getElementById('announcement-content').value = '';
+        }
+        
+        function createAnnouncement() {
+            const title = document.getElementById('announcement-title').value.trim();
+            const content = document.getElementById('announcement-content').value.trim();
+            
+            if (title === '' || content === '') {
+                alert('Please fill in both title and content.');
+                return;
+            }
+            
+            const newAnnouncement = {
+                id: announcements.length + 1,
+                title: title,
+                content: content,
+                date: 'Just now',
+                type: 'info'
+            };
+            
+            announcements.unshift(newAnnouncement);
+            loadProfessorAnnouncements();
+            hideAnnouncementModal();
+            
+            alert('Announcement published successfully!');
+        }
+        
+        function deleteAnnouncement(id) {
+            if (confirm('Are you sure you want to delete this announcement?')) {
+                announcements = announcements.filter(a => a.id !== id);
+                loadProfessorAnnouncements();
+            }
+        }
+        
+        function showAssignmentModal() {
+            document.getElementById('assignment-modal').classList.remove('hidden');
+        }
+        
+        function hideAssignmentModal() {
+            document.getElementById('assignment-modal').classList.add('hidden');
+            document.getElementById('assignment-title').value = '';
+            document.getElementById('assignment-description').value = '';
+            document.getElementById('assignment-due-date').value = '';
+        }
+        
+        function createAssignment() {
+            const title = document.getElementById('assignment-title').value.trim();
+            const description = document.getElementById('assignment-description').value.trim();
+            const dueDate = document.getElementById('assignment-due-date').value;
+            
+            if (title === '' || description === '' || dueDate === '') {
+                alert('Please fill in all fields.');
+                return;
+            }
+            
+            const newAssignment = {
+                id: assignments.length + 1,
+                title: title,
+                dueDate: dueDate,
+                submissions: 0,
+                totalStudents: 30,
+                status: 'open',
+                description: description,
+                studentStatus: 'pending'
+            };
+            
+            assignments.push(newAssignment);
+            loadAssignmentsTable();
+            hideAssignmentModal();
+            
+            alert('Assignment created successfully!');
+        }
+        
+        function gradeAssignment(assignmentId) {
+            const assignment = assignments.find(a => a.id === assignmentId);
+            if (assignment) {
+                alert(`Grading assignment: ${assignment.title}`);
+                // In a real application, this would open a grading interface
+            }
+        }
+        
+        function editAssignment(assignmentId) {
+            const assignment = assignments.find(a => a.id === assignmentId);
+            if (assignment) {
+                alert(`Editing assignment: ${assignment.title}`);
+                // In a real application, this would open an edit interface
+            }
+        }
+        
+        function openMessageStudentModal(studentId) {
+            selectedStudent = students.find(s => s.id === studentId);
+            if (selectedStudent) {
+                document.getElementById('selected-student-info').innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <img src="${selectedStudent.avatar}" alt="Student" class="student-avatar">
+                        <div>
+                            <p class="font-medium text-gray-800">${selectedStudent.name}</p>
+                            <p class="text-sm text-gray-500">${selectedStudent.email}</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('message-student-modal').classList.remove('hidden');
+            }
+        }
+        
+        function hideMessageStudentModal() {
+            document.getElementById('message-student-modal').classList.add('hidden');
+            document.getElementById('professor-message').value = '';
+            selectedStudent = null;
+        }
+        
+        function sendMessageToStudent() {
+            const message = document.getElementById('professor-message').value.trim();
+            
+            if (message === '') {
+                alert('Please enter a message.');
+                return;
+            }
+            
+            if (selectedStudent) {
+                alert(`Message sent to ${selectedStudent.name}: "${message}"`);
+                hideMessageStudentModal();
+            }
+        }
+        
+        function replyToHelpRequest(requestId) {
+            const request = helpRequests.find(r => r.id === requestId);
+            if (request) {
+                const reply = prompt(`Reply to ${request.student}'s help request:`);
+                if (reply && reply.trim() !== '') {
+                    alert(`Reply sent to ${request.student}`);
+                    // Remove the help request after replying
+                    helpRequests = helpRequests.filter(r => r.id !== requestId);
+                    loadHelpRequests();
+                }
+            }
+        }
+        
+        function adjustLearningPath(requestId) {
+            const request = helpRequests.find(r => r.id === requestId);
+            if (request) {
+                alert(`Adjusting learning path for ${request.student} based on their help request.`);
+                // Remove the help request after adjusting
+                helpRequests = helpRequests.filter(r => r.id !== requestId);
+                loadHelpRequests();
+            }
+        }
+        
+        function viewAllHelpRequests() {
+            alert("Showing all help requests...");
+        }
+    </script>
+</body>
+</html>

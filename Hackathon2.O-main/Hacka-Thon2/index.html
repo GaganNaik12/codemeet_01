@@ -207,7 +207,355 @@ height: 100%;
                 border-radius: 0;
             }
         }
+
+        /* Enhanced Chatbot Styles */
+        #chatbot-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #chatbot-btn:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        #chat-container {
+            display: none;
+            flex-direction: column;
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            z-index: 9999;
+            border: 1px solid #e1e5e9;
+        }
+
+        #chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            animation: messageAppear 0.3s ease-out;
+        }
+
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: white;
+            color: #333;
+            border: 1px solid #e1e5e9;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        #chat-input {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e1e5e9;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #e1e5e9;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        #userInput:focus {
+            border-color: #667eea;
+        }
+
+        #sendBtn {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #sendBtn:hover {
+            background: #5a6fd8;
+        }
+
+        #closeBtn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        #closeBtn:hover {
+            background: #ff5252;
+        }
+
+        /* Scrollbar styling */
+        #chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background-color: #4a90e2;
+            border-radius: 50%;
+            display: inline-block;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Mind Matrix Styles */
+        .mind-matrix-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+        
+        .mind-matrix-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .mind-matrix-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00dbde 0%, #fc00ff 100%);
+        }
+        
+        .mind-matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            padding: 24px;
+        }
+        
+        .matrix-node {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .matrix-node::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 219, 222, 0.1) 0%, rgba(252, 0, 255, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .matrix-node:hover::before {
+            opacity: 1;
+        }
+        
+        .matrix-node:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 219, 222, 0.3);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .node-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .node-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: white;
+        }
+        
+        .node-description {
+            font-size: 14px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .matrix-visualization {
+            height: 200px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            margin-top: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .matrix-visualization::before {
+            content: '';
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: conic-gradient(from 0deg, #00dbde, #fc00ff, #00dbde);
+            animation: rotate 10s linear infinite;
+        }
+        
+        .matrix-visualization::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            background: #16213e;
+            border-radius: 10px;
+        }
+        
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .mind-matrix-header {
+            text-align: center;
+            padding: 40px 24px 0;
+        }
+        
+        .mind-matrix-header h2 {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(90deg, #00dbde 0%, #fc00ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .mind-matrix-header p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 600px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+        }
     </style>
+
 </head>
 <body onload="initApp()">
 
@@ -691,22 +1039,20 @@ Join thousands of users who are achieving their goals faster and with less stres
                                 <i data-lucide="play-circle" class="w-5 h-5 mb-1"></i>
                                 Start Next Lesson
                             </button>
-                            <button onclick="openAITutorModal()" class="bg-orange-500 text-white p-3 rounded-xl font-semibold hover:bg-orange-600 transition shadow-lg flex flex-col items-center text-sm">
-                                <i data-lucide="message-square-more" class="w-5 h-5 mb-1"></i>
-                                AI Tutor (Q&A)
+                            <button class="bg-purple-600 text-white p-3 rounded-xl font-semibold hover:bg-purple-700 transition shadow-lg flex flex-col items-center text-sm" onclick="window.location.href='Audio.html'">
+                                <i data-lucide="brain" class="w-5 h-5 mb-1"></i>
+                                Mind-Matrix
+                                <span class="text-2xl mb-1"></span>
                             </button>
-                            <button onclick="switchToQuiz()" class="bg-green-500 text-white p-3 rounded-xl font-semibold hover:bg-green-600 transition shadow-lg flex flex-col items-center text-sm">
-                                <i data-lucide="check-square" class="w-5 h-5 mb-1"></i>
-                                Take a Quiz
-                            </button>
-                            <button onclick="openGetHelpModal()" class="bg-red-500 text-white p-3 rounded-xl font-semibold hover:bg-red-600 transition shadow-lg flex flex-col items-center text-sm">
+                            <a href="quiz.html" class="bg-green-500 text-white p-3 rounded-xl font-semibold hover:bg-green-600 transition shadow-lg flex flex-col items-center text-sm no-underline inline-flex items-center justify-center">
+    <i data-lucide="check-square" class="w-5 h-5 mb-1"></i>
+    Take a Quiz
+</a>
+                            <!-- Navigate to professor-student-interaction page for Get Help -->
+                            <a href="professor-student-interaction.html" class="bg-red-500 text-white p-3 rounded-xl font-semibold hover:bg-red-600 transition shadow-lg flex flex-col items-center text-sm no-underline inline-flex items-center justify-center">
                                 <i data-lucide="message-square-text" class="w-5 h-5 mb-1"></i>
-                                Get Help
-                            </button>
-                            <button class="bg-yellow-500 text-white p-3 rounded-xl font-semibold hover:bg-yellow-600 transition shadow-lg flex flex-col items-center text-sm" onclick="window.location.href='Audio.html'">
-                                MIND-MATRIX (Brain-Waves)
-                                <span class="text-2xl mb-1">🧠</span>
-                            </button>
+                                <span>Instructor's Desk</span>
+                            </a>
                         </div>
                     </div>
 
@@ -946,8 +1292,8 @@ Join thousands of users who are achieving their goals faster and with less stres
                                 <span class="font-medium">Fractions Basics</span> (Completed Yesterday at 4:30 PM)
                             </li>
                             <li class="flex items-center text-gray-700 p-2 bg-app-bg rounded-md">
-                                <i data-lucide="message-square-text" class="w-5 h-5 text-primary-blue mr-3"></i>
-                                <span class="font-medium">AI Tutor Chat</span> (Asked about "Momentum" 2 hours ago)
+                                <i data-lucide="brain" class="w-5 h-5 text-purple-500 mr-3"></i>
+                                <span class="font-medium">Mind Matrix Session</span> (Completed 2 hours ago)
                             </li>
                             <li class="flex items-center text-gray-700 p-2 bg-app-bg rounded-md">
                                 <i data-lucide="clock" class="w-5 h-5 text-secondary-orange mr-3"></i>
@@ -1087,7 +1433,30 @@ Join thousands of users who are achieving their goals faster and with less stres
                     </div>
                 </div>
             </main>
-        </div> <!-- End dashboard-view -->
+        </div>
+        
+        <!-- Floating AI Chatbot -->
+        <button id="chatbot-btn">💬</button>
+
+        <div id="chat-container">
+            <div id="chat-header">
+                <span>Learnly AI Assistant</span>
+            </div>
+            <div id="chat-messages">
+                <div class="message bot">
+                    Hello! I'm your Learnly AI Assistant. How can I help you with your studies today?
+                </div>
+            </div>
+            <div id="chat-input">
+                <input type="text" id="userInput" placeholder="Ask me anything..." autocomplete="off" />
+                <button id="sendBtn">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+                <button id="closeBtn">✖</button>
+            </div>
+        </div>
+        
+        <!-- End dashboard-view -->
 
         <!-- ************************************ -->
         <!-- 3. INTERACTIVE LESSON VIEW -->
@@ -1162,9 +1531,9 @@ Join thousands of users who are achieving their goals faster and with less stres
                     <!-- AI Concept Explainer Panel -->
                     <div class="bg-card-bg p-6 rounded-xl shadow-custom">
                         <h3 class="text-xl font-bold text-gray-800 mb-3 flex items-center">
-                            <i data-lucide="message-square-text" class="w-5 h-5 mr-2 text-secondary-orange"></i> AI Concept Explainer
+                            <i data-lucide="brain" class="w-5 h-5 mr-2 text-purple-500"></i> Concept Explainer
                         </h3>
-                        <div id="ai-analogy-panel" class="hidden opacity-0 transition duration-500 mt-4 p-4 bg-secondary-orange/10 border-l-4 border-secondary-orange rounded-lg">
+                        <div id="ai-analogy-panel" class="hidden opacity-0 transition duration-500 mt-4 p-4 bg-purple-100 border-l-4 border-purple-500 rounded-lg">
                             <h4 class="font-bold text-gray-800 mb-2">Personalized Analogy (Football Fan ⚽)</h4>
                             <div id="analogy-content" class="text-sm text-gray-700">
                                 <!-- Analogy content will be injected here by JS -->
@@ -1270,38 +1639,65 @@ Join thousands of users who are achieving their goals faster and with less stres
         </div>
 
         <!-- ************************************ -->
-        <!-- 6. AI TUTOR (CHAT) MODAL - NEW -->
+        <!-- 6. MIND MATRIX MODAL - NEW -->
         <!-- ************************************ -->
-        <div id="ai-tutor-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-            <div class="bg-white flex flex-col rounded-xl shadow-2xl w-full max-w-3xl m-0 md:m-4 h-full md:h-[90vh]">
+        <div id="mind-matrix-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+            <div class="bg-white flex flex-col rounded-xl shadow-2xl w-full max-w-5xl m-0 md:m-4 h-full md:h-[90vh]">
                 <div class="flex justify-between items-center p-4 border-b border-gray-200">
-                    <h3 class="text-xl font-bold text-primary-blue flex items-center">
-                        <i data-lucide="message-square-more" class="w-6 h-6 mr-2"></i> AI Tutor (Q&A)
+                    <h3 class="text-xl font-bold text-purple-600 flex items-center">
+                        <i data-lucide="brain" class="w-6 h-6 mr-2"></i> Mind Matrix
                     </h3>
-                    <button onclick="closeAITutorModal()" class="text-gray-400 hover:text-gray-600">
+                    <button onclick="closeMindMatrixModal()" class="text-gray-400 hover:text-gray-600">
                         <i data-lucide="x" class="w-6 h-6"></i>
                     </button>
                 </div>
 
-                <!-- Chat History Area -->
-                <div id="chat-history" class="flex-grow p-4 space-y-4 overflow-y-auto bg-app-bg">
-                    <!-- Initial AI Welcome Message -->
-                    <div class="flex justify-start">
-                        <div class="chat-message-ai p-4 max-w-xs md:max-w-md shadow-md">
-                            <i data-lucide="brain-circuit" class="w-4 h-4 mr-1 inline text-primary-blue"></i>
-                            Hello! I am your AI Tutor. I can help you with definitions, step-by-step solutions, and concept summaries for any subject. <strong>What do you want to learn today?</strong>
+                <!-- Mind Matrix Content -->
+                <div class="flex-grow p-6 overflow-y-auto bg-gray-50">
+                    <div class="mind-matrix-card">
+                        <div class="mind-matrix-header">
+                            <h2>Mind Matrix</h2>
+                            <p>Unlock your cognitive potential with our advanced brain optimization system. Enhance focus, memory retention, and learning efficiency through scientifically-backed techniques.</p>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Chat Input Area -->
-                <div class="p-4 border-t border-gray-200 bg-white">
-                    <div class="flex items-center space-x-3">
-                        <input type="text" id="chat-input" placeholder="Ask your question (e.g., 'Explain photosynthesis')" 
-                               class="flex-grow p-3 border border-gray-300 rounded-full focus:ring-primary-blue focus:border-primary-blue">
-                        <button onclick="sendChatMessage()" class="bg-primary-blue text-white p-3 rounded-full hover:bg-blue-700 transition" aria-label="Send message">
-                            <i data-lucide="send" class="w-5 h-5"></i>
-                        </button>
+                        
+                        <div class="mind-matrix-grid">
+                            <div class="matrix-node">
+                                <div class="node-icon">🧠</div>
+                                <h3 class="node-title">Cognitive Mapping</h3>
+                                <p class="node-description">Visualize your knowledge connections and identify learning gaps with interactive neural network diagrams.</p>
+                            </div>
+                            
+                            <div class="matrix-node">
+                                <div class="node-icon">⚡</div>
+                                <h3 class="node-title">Focus Enhancement</h3>
+                                <p class="node-description">Access guided meditation and concentration exercises designed to maximize your study sessions.</p>
+                            </div>
+                            
+                            <div class="matrix-node">
+                                <div class="node-icon">📊</div>
+                                <h3 class="node-title">Performance Analytics</h3>
+                                <p class="node-description">Track your cognitive performance metrics and receive personalized improvement recommendations.</p>
+                            </div>
+                            
+                            <div class="matrix-node">
+                                <div class="node-icon">🔄</div>
+                                <h3 class="node-title">Adaptive Learning</h3>
+                                <p class="node-description">Our system continuously adapts to your learning patterns, optimizing content delivery for maximum retention.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="matrix-visualization">
+                            <div class="absolute z-10 text-white text-center p-4">
+                                <h3 class="text-xl font-bold mb-2">Neural Activity Visualization</h3>
+                                <p>Real-time representation of your learning patterns</p>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6 text-center">
+                            <button onclick="startMindMatrixSession()" class="bg-purple-600 text-white font-bold py-3 px-8 rounded-full hover:bg-purple-700 transition shadow-lg">
+                                Start Mind Matrix Session
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1488,22 +1884,21 @@ Join thousands of users who are achieving their goals faster and with less stres
          */
         function handleInitialHash() {
             const hash = window.location.hash.replace('#', '');
-            
-            // Check if user is theoretically logged in (always true for demo purposes here)
-            // In a real app, this would check Firebase auth state
-            const user = userLoggedIn; 
 
-            // Clear hash to prevent infinite loop on refresh and maintain a clean state
-            // window.history.replaceState(null, '', ' ');
-            // The approach below maintains the hash for easier navigation, but we assume
-            // user is logged in if trying to access dashboard/lesson/quiz.
+            // For the purposes of this demo (and to support deep-links from other pages),
+            // treat navigation to internal app views via hash as allowed and set the
+            // demo-auth flag so view switching works even when a real auth flow isn't present.
+            if (hash === 'dashboard' || hash === 'lesson' || hash === 'quiz') {
+                userLoggedIn = true; // enable the internal views for demo navigation
+            }
 
-            if (hash === 'dashboard' && user) {
+            // Now handle navigation based on the hash
+            if (hash === 'dashboard') {
                 renderDashboardContent();
                 switchView('dashboard');
-            } else if (hash === 'lesson' && user) {
+            } else if (hash === 'lesson') {
                 switchToLesson();
-            } else if (hash === 'quiz' && user) { 
+            } else if (hash === 'quiz') {
                 switchToQuiz();
             } else {
                 // Default to landing page
@@ -1524,6 +1919,11 @@ Join thousands of users who are achieving their goals faster and with less stres
         // Handle browser back/forward buttons
         window.addEventListener('hashchange', () => {
             const hash = window.location.hash.replace('#', '');
+            // Allow demo navigation to internal views even without a real auth flow
+            if (hash === 'dashboard' || hash === 'lesson' || hash === 'quiz') {
+                userLoggedIn = true;
+            }
+
             if (hash === 'dashboard') {
                 switchToDashboard();
             } else if (hash === 'lesson') {
@@ -1564,18 +1964,21 @@ Join thousands of users who are achieving their goals faster and with less stres
             authModal.classList.add('hidden');
         }
 
-        const aiTutorModal = document.getElementById('ai-tutor-modal');
+        const mindMatrixModal = document.getElementById('mind-matrix-modal');
 
-        function openAITutorModal() {
-            aiTutorModal.classList.remove('hidden');
+        function openMindMatrixModal() {
+            mindMatrixModal.classList.remove('hidden');
             // Ensure icons are rendered in the modal content
             lucide.createIcons();
-            // Scroll to the latest message on open
-            chatHistoryContainer.scrollTop = chatHistoryContainer.scrollHeight;
         }
 
-        function closeAITutorModal() {
-            aiTutorModal.classList.add('hidden');
+        function closeMindMatrixModal() {
+            mindMatrixModal.classList.add('hidden');
+        }
+
+        function startMindMatrixSession() {
+            alert("Starting Mind Matrix session... This would launch advanced cognitive training exercises in a real implementation.");
+            closeMindMatrixModal();
         }
 
         const getHelpModal = document.getElementById('get-help-modal');
@@ -1930,11 +2333,54 @@ Join thousands of users who are achieving their goals faster and with less stres
             createChatMessage(message, 'user');
             input.value = ''; // Clear input
 
-            // 2. Mock AI response after a delay
-            setTimeout(() => {
+            // 2. Display a placeholder AI message and then attempt to call the local server first
+            const aiBubble = createChatMessage('Thinking...', 'ai');
+
+            // Helper to update bubble with text
+            const updateBubble = (text) => {
+                aiBubble.innerHTML = `<i data-lucide="brain-circuit" class="w-4 h-4 mr-1 inline text-primary-blue"></i> ${text}`;
+                lucide.createIcons();
+                if (window.renderMathInElement) renderMathInElement(aiBubble, { delimiters: [ {left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false} ] });
+            };
+
+            // Try contacting the local ai-chatbot-project server at /api/chat
+            (async () => {
+                try {
+                    const resp = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message })
+                    });
+
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        if (data && data.reply) {
+                            updateBubble(data.reply);
+                            return;
+                        }
+                    } else {
+                        console.warn('Local server returned non-ok:', resp.status);
+                    }
+                } catch (err) {
+                    console.warn('Local ai server not reachable, falling back:', err.message);
+                }
+
+                // If local server didn't respond, try OpenAI via stored key
+                try {
+                    const apiKey = getStoredApiKey();
+                    if (apiKey) {
+                        const aiText = await sendToAI(message, apiKey);
+                        updateBubble(aiText);
+                        return;
+                    }
+                } catch (err) {
+                    console.error('OpenAI request failed:', err);
+                }
+
+                // Last fallback: built-in mock responses
                 const aiResponse = generateMockAIResponse(message);
-                createChatMessage(aiResponse, 'ai');
-            }, 800);
+                updateBubble(aiResponse);
+            })();
         }
 
         function generateMockAIResponse(userMessage) {
@@ -2036,6 +2482,139 @@ Join thousands of users who are achieving their goals faster and with less stres
             lucide.createIcons();
         }
 
+    </script>
+
+    <!-- Gemini AI Chatbot Integration -->
+    <script>
+        // Gemini API Configuration
+        const GEMINI_API_KEY = 'AIzaSyB_xJG_4DFe9ecDxrIqJj8gI9rOy11ROio'; // Replace with your actual API key
+        const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`;
+
+        // Chatbot elements
+        const chatBtn = document.getElementById("chatbot-btn");
+        const chatContainer = document.getElementById("chat-container");
+        const chatMessages = document.getElementById("chat-messages");
+        const userInput = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const closeBtn = document.getElementById("closeBtn");
+
+        // Toggle chat visibility
+        const toggleChat = () => {
+            const isHidden = chatContainer.style.display === "none" || chatContainer.style.display === "";
+            if (isHidden) {
+                chatContainer.style.display = "flex";
+                userInput.focus();
+                lucide.createIcons();
+            } else {
+                chatContainer.style.display = "none";
+            }
+        };
+
+        // Event listeners
+        chatBtn.addEventListener("click", toggleChat);
+        closeBtn.addEventListener("click", toggleChat);
+
+        // Function to append message to chat
+        function appendMessage(sender, text) {
+            const messageDiv = document.createElement("div");
+            messageDiv.className = `message ${sender}`;
+            
+            // Add typing indicator for bot messages
+            if (sender === 'bot' && text === 'Thinking...') {
+                messageDiv.innerHTML = `
+                    <div class="typing-indicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                `;
+            } else {
+                messageDiv.textContent = text;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Function to call Gemini API
+        async function callGeminiAPI(userMessage) {
+            try {
+                const response = await fetch(GEMINI_API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: `You are Learnly AI Tutor, a helpful educational assistant for the Learnly platform. Provide clear, educational responses focused on learning and studying. Be concise but informative. Help students with academic subjects, study techniques, and learning strategies. User question: ${userMessage}`
+                            }]
+                        }]
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API request failed with status ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                    return data.candidates[0].content.parts[0].text;
+                } else {
+                    throw new Error('Invalid response format from Gemini API');
+                }
+                
+            } catch (error) {
+                console.error('Gemini API Error:', error);
+                return "I apologize, but I'm having trouble connecting to the AI service right now. Please try again later or check your API key configuration.";
+            }
+        }
+
+        // Send message function
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            // Add user message
+            appendMessage("user", text);
+            userInput.value = "";
+            
+            // Disable input while processing
+            userInput.disabled = true;
+            sendBtn.disabled = true;
+
+            // Add typing indicator
+            appendMessage("bot", "Thinking...");
+
+            try {
+                // Call Gemini API
+                const botResponse = await callGeminiAPI(text);
+                
+                // Remove typing indicator and add actual response
+                chatMessages.removeChild(chatMessages.lastChild);
+                appendMessage("bot", botResponse);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                chatMessages.removeChild(chatMessages.lastChild);
+                appendMessage("bot", "Sorry, I encountered an error. Please try again.");
+            } finally {
+                // Re-enable input
+                userInput.disabled = false;
+                sendBtn.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        // Event listeners for sending messages
+        sendBtn.addEventListener("click", sendMessage);
+        userInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendMessage();
+        });
+
+        // Initialize Lucide icons for the chatbot
+        lucide.createIcons();
     </script>
 
 </body>
