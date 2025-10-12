@@ -1449,62 +1449,199 @@ Join thousands of users who are achieving their goals faster and with less stres
     </div>
 
     <!-- Floating AI chat assets (centralized) -->
-    <link rel="stylesheet" href="ai-chat.css">
+    <style>
+        body {
+            background: #f4f7fa;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .chat-container {
+            max-width: 420px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+        }
+        .chat-header {
+            background: #005b9f;
+            color: #fff;
+            padding: 18px 24px;
+            border-radius: 16px 16px 0 0;
+            font-size: 1.2em;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 18px;
+            overflow-y: auto;
+            background: #f4f7fa;
+        }
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+        }
+        .message.user .bubble {
+            background: #e0f0ff;
+            color: #005b9f;
+            margin-left: auto;
+        }
+        .message.bot .bubble {
+            background: #005b9f;
+            color: #fff;
+            margin-right: auto;
+        }
+        .bubble {
+            padding: 12px 18px;
+            border-radius: 18px;
+            max-width: 75%;
+            font-size: 1em;
+            line-height: 1.4;
+        }
+        .chat-input {
+            display: flex;
+            padding: 16px;
+            border-top: 1px solid #e0e0e0;
+            background: #fff;
+            border-radius: 0 0 16px 16px;
+        }
+        .chat-input textarea {
+            flex: 1;
+            resize: none;
+            border: 1px solid #cfd8dc;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 1em;
+            outline: none;
+            min-height: 40px;
+            max-height: 80px;
+        }
+        .chat-input button {
+            background: #005b9f;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0 20px;
+            margin-left: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .chat-input button:hover {
+            background: #003f6d;
+        }
+        /* Floating button and overlay styles */
+        .floating-btn {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #005b9f;
+            color: #fff;
+            border: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 9999;
+        }
+        .chat-wrapper {
+            position: fixed;
+            right: 24px;
+            bottom: 96px;
+            z-index: 9998;
+        }
+        /* When chat is used as floating widget */
+        .chat-wrapper .chat-container {
+            margin: 0;
+            width: 360px;
+            height: 560px;
+        }
+        .chat-container.hidden { display: none; }
+        .chat-header .close-btn {
+            float: right;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+        }
+    </style>
     <!-- Floating AI Assistant Button -->
-    <button id="openChatBtn" aria-label="Open AI chat" title="Ask the AI" class="floating-btn">🤖</button>
-
+     <!-- Floating button -->
+    <button id="openChatBtn" class="floating-btn" aria-label="Open chat">💬</button>
     <script>
-        // Toggle the AI chat container
-        (function(){
-            const openBtn = document.getElementById('openChatBtn');
-            const chat = document.getElementById('chatContainer');
-            const chatForm = document.getElementById('chatForm');
-            const chatMessages = document.getElementById('chatMessages');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput');
+        const openChatBtn = document.getElementById('openChatBtn');
+        const chatContainer = document.getElementById('chatContainer');
 
-            function showChat() {
-                chat.style.display = 'flex';
-                // move focus to textarea
-                const ta = document.getElementById('userInput');
-                if (ta) ta.focus();
-            }
+        function appendMessage(sender, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.textContent = text;
+            messageDiv.appendChild(bubble);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
 
-            function hideChat() {
-                chat.style.display = 'none';
-            }
+        function openChat() {
+            chatContainer.classList.remove('hidden');
+            openChatBtn.style.display = 'none';
+            userInput.focus();
+        }
 
-            openBtn.addEventListener('click', () => {
-                if (!chat) return;
-                if (chat.style.display === 'flex') {
-                    hideChat();
-                } else {
-                    showChat();
-                }
-            });
+        function closeChat() {
+            chatContainer.classList.add('hidden');
+            openChatBtn.style.display = 'block';
+        }
 
-            // Prevent form default submit and route to existing sendChatMessage
-            if (chatForm) {
-                chatForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    // call existing function
-                    if (typeof sendChatMessage === 'function') {
-                        sendChatMessage();
-                    } else {
-                        // fallback: append message locally
-                        const ta = document.getElementById('userInput');
-                        if (ta && ta.value.trim()) {
-                            const msg = ta.value.trim();
-                            const div = document.createElement('div');
-                            div.className = 'msg user';
-                            div.textContent = msg;
-                            chatMessages.appendChild(div);
-                            ta.value = '';
-                        }
-                    }
-                });
-            }
+        openChatBtn.addEventListener('click', openChat);
+
+        // Add close button to header
+        (function addCloseButton(){
+            const header = document.querySelector('.chat-header');
+            const btn = document.createElement('button');
+            btn.className = 'close-btn';
+            btn.innerHTML = '✕';
+            btn.addEventListener('click', closeChat);
+            header.appendChild(btn);
         })();
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = userInput.value.trim();
+            if (!message) return;
+            appendMessage('user', message);
+            userInput.value = '';
+            appendMessage('bot', '...');
+            try {
+                const response = await fetch('http://127.0.0.1:5001/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                const data = await response.json();
+                chatMessages.removeChild(chatMessages.lastChild); // remove '...'
+                if (data.reply) {
+                    appendMessage('bot', data.reply);
+                } else {
+                    appendMessage('bot', data.error || 'Sorry, I could not process your request.');
+                }
+            } catch (err) {
+                chatMessages.removeChild(chatMessages.lastChild);
+                appendMessage('bot', 'Error connecting to server.');
+            }
+        });
     </script>
-        
         <!-- End dashboard-view -->
 
         <!-- ************************************ -->
@@ -2344,125 +2481,7 @@ Join thousands of users who are achieving their goals faster and with less stres
             document.getElementById('quiz-result-message').textContent = message;
             document.getElementById('quiz-result-card').classList.add(cardStyle);
         }
-        
-        // ************************************
-        // 8. AI TUTOR (CHAT) FUNCTIONS
-        // ************************************
-
-        function createChatMessage(text, sender) {
-            const messageWrapper = document.createElement('div');
-            messageWrapper.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
-
-            const messageBubble = document.createElement('div');
-            messageBubble.className = `p-4 max-w-xs md:max-w-md shadow-md ${sender === 'user' ? 'chat-message-user' : 'chat-message-ai'}`;
-            if (sender === 'ai' && text === 'Thinking...') {
-                // show typing indicator for placeholder
-                messageBubble.innerHTML = `
-                    <div class="typing-indicator">
-                        <span></span><span></span><span></span>
-                    </div>`;
-            } else {
-                messageBubble.innerHTML = sender === 'ai' ? `<i data-lucide="brain-circuit" class="w-4 h-4 mr-1 inline text-primary-blue"></i> ${text}` : text;
-            }
-
-            messageWrapper.appendChild(messageBubble);
-            chatHistoryContainer.appendChild(messageWrapper);
-            lucide.createIcons(); // Render the AI icon if present
-            // Scroll to bottom
-            chatHistoryContainer.scrollTop = chatHistoryContainer.scrollHeight;
-
-            // Render KaTeX for AI messages that contain math
-            if (sender === 'ai' && window.renderMathInElement && text !== 'Thinking...') {
-                renderMathInElement(messageBubble, { delimiters: [
-                    {left: "$$", right: "$$", display: true},
-                    {left: "$", right: "$", display: false},
-                ]});
-            }
-
-            // Return the wrapper so callers can replace/update it later
-            return messageWrapper;
-        }
-
-        function sendChatMessage() {
-            const input = document.getElementById('userInput') || document.getElementById('chat-input');
-            const message = input ? input.value.trim() : '';
-            if (message === '') return;
-
-            // 1. Display user message
-            createChatMessage(message, 'user');
-            if (input) input.value = '';
-
-            // 2. Display placeholder AI message and capture its wrapper so we can update it
-            const aiWrapper = createChatMessage('Thinking...', 'ai');
-
-            // small helper to update the wrapper's bubble
-            const replaceAi = (text) => {
-                try {
-                    const bubble = aiWrapper.querySelector('div');
-                    bubble.innerHTML = `<i data-lucide="brain-circuit" class="w-4 h-4 mr-1 inline text-primary-blue"></i> ${text}`;
-                    lucide.createIcons();
-                    if (window.renderMathInElement) renderMathInElement(bubble, { delimiters: [ {left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false} ] });
-                    chatHistoryContainer.scrollTop = chatHistoryContainer.scrollHeight;
-                } catch (e) {
-                    console.warn('Could not replace AI bubble', e);
-                }
-            };
-
-            (async () => {
-                // 2a: Try the local server endpoint (/api/chat)
-                try {
-                    // call local Flask server implemented in app2.py (runs on port 5001)
-                    const resp = await fetch('http://127.0.0.1:5001/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message }) });
-                    if (resp.ok) {
-                        const data = await resp.json();
-                        if (data && data.reply) { replaceAi(data.reply); return; }
-                    } else {
-                        const t = await resp.text().catch(()=>null);
-                        console.warn('Local server returned non-ok:', resp.status, t);
-                        replaceAi('Error: local server returned ' + resp.status);
-                        return;
-                    }
-                } catch (err) {
-                    console.warn('Local ai server not reachable, falling back:', err && err.message ? err.message : err);
-                }
-
-                // 2b: Try external API (OpenAI-like helper) if API key present
-                try {
-                    const apiKey = (typeof getStoredApiKey === 'function') ? getStoredApiKey() : null;
-                    if (apiKey) {
-                        const aiText = await sendToAI(message, apiKey);
-                        replaceAi(aiText);
-                        return;
-                    }
-                } catch (err) {
-                    console.error('OpenAI request failed:', err);
-                }
-
-                // 2c: Last fallback: built-in mock
-                const aiResponse = generateMockAIResponse(message);
-                replaceAi(aiResponse);
-            })();
-        }
-
-        function generateMockAIResponse(userMessage) {
-            const lowerCaseMsg = userMessage.toLowerCase();
-
-            if (lowerCaseMsg.includes('fraction')) {
-                return 'A fraction represents a part of a whole. It is written as a numerator over a denominator. For example, half a pizza is represented by $\\frac{1}{2}$.';
-            } else if (lowerCaseMsg.includes('photosynthesis')) {
-                return 'Photosynthesis is the process used by plants to convert light energy into chemical energy, which is stored in carbohydrate molecules, such as sugars. The equation is: $6CO_2 + 6H_2O + \text{light} \\to C_6H_{12}O_6 + 6O_2$.';
-            } else if (lowerCaseMsg.includes('roman emperor')) {
-                return 'The first Roman Emperor was **Augustus** (originally Gaius Octavius Thurinus). He founded the Roman Principate and is considered one of the most effective and controversial leaders in history.';
-            } else if (lowerCaseMsg.includes('quiz')) {
-                return 'I see you are interested in a Knowledge Check! You can take a quiz from the main Dashboard by clicking the "Take a Quiz" button. I cannot start the quiz from here, but I can quiz you on a specific concept! What concept should we focus on?';
-            } else if (lowerCaseMsg.includes('football') || lowerCaseMsg.includes('soccer')) {
-                return 'That is a great question! Football (or soccer) involves complex physics, particularly for ball trajectory and spin. You are likely referencing a quadratic equation problem related to projectile motion. Can you be more specific about the problem?';
-            } else if (lowerCaseMsg.includes('hello') || lowerCaseMsg.includes('hi')) {
-                return 'Hello there! Ready to level up your knowledge? What subject are you studying right now?';
-            } else {
-                return 'That is a deep question! My current knowledge base (mock) needs a little more context. Please try asking a specific question about **Math**, **Science**, or **History** to see my detailed response!';
-            }
-        }
+      
         
         // ************************************
         // 9. EMOTION TRACKER (MOCK)
