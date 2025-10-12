@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Courses - Learnly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background: #f8faff; font-family: Inter, sans-serif; }
+    .course-card { transition: transform .15s ease, box-shadow .15s ease; }
+    .course-card:hover { transform: translateY(-6px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    /* Floating emotion tracker logo */
+    .floating-logo { position: fixed; right: 18px; bottom: 18px; width: 60px; height: 60px; border-radius: 999px; background: linear-gradient(135deg,#ffd166,#ef476f); display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,0.12); z-index:9999 }
+    .floating-logo a { color: white; font-weight:700; text-decoration:none }
+  </style>
+</head>
+<body>
+  <header class="bg-white p-4 shadow-md flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <i data-lucide="brain-circuit" class="w-6 h-6 text-blue-600"></i>
+      <h1 class="text-xl font-bold text-gray-800">Courses</h1>
+    </div>
+    <div>
+      <a href="index.html" class="text-sm text-gray-600 hover:underline">Back to Dashboard</a>
+    </div>
+  </header>
+
+  <main class="p-6 max-w-4xl mx-auto">
+    <p class="text-gray-600 mb-6">Select a subject to view videos and study materials.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <a href="math.html" class="course-card p-6 bg-white rounded-lg border-l-4 border-blue-500">
+        <h2 class="font-bold text-lg">Math</h2>
+        <p class="text-sm text-gray-600 mt-2">Lessons, video tutorials and practice problems.</p>
+      </a>
+      <a href="science.html" class="course-card p-6 bg-white rounded-lg border-l-4 border-green-500">
+        <h2 class="font-bold text-lg">Science</h2>
+        <p class="text-sm text-gray-600 mt-2">Experiments, video explanations and notes.</p>
+      </a>
+      <a href="history.html" class="course-card p-6 bg-white rounded-lg border-l-4 border-orange-500">
+        <h2 class="font-bold text-lg">History</h2>
+        <p class="text-sm text-gray-600 mt-2">Timelines, documentary videos and primary sources.</p>
+      </a>
+      <a href="coding.html" class="course-card p-6 bg-white rounded-lg border-l-4 border-purple-500">
+        <h2 class="font-bold text-lg">Coding</h2>
+        <p class="text-sm text-gray-600 mt-2">Interactive tutorials, code samples and walkthroughs.</p>
+      </a>
+    </div>
+  </main>
+
+  <div class="floating-logo" title="Open Emotion Tracker">
+    <a href="index.html#lesson">🙂</a>
+  </div>
+
+  <script>lucide.createIcons()</script>
+</body>
+</html>
