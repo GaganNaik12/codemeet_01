@@ -98,38 +98,62 @@
     <div id="chat-header">AI Chatbot</div>
     <div id="chat-messages"></div>
     <div id="chat-input">
-      <input type="text" id="userInput" placeholder="Type a message..." />
-      <button id="sendBtn">Send</button>
+      <input type="text" id="userInput" placeholder="Type a message..." aria-label="Message input" />
+      <button id="sendBtn" type="button" aria-label="Send message" onclick="(function(){ try{ if(window._chatUtils) sendMessage(); } catch(e){ console.error('onclick fallback error', e); } })()">Send</button>
     </div>
   </div>
 
   <script>
-    const chatBtn = document.getElementById("chatbot-btn");
-    const chatContainer = document.getElementById("chat-container");
-    const chatMessages = document.getElementById("chat-messages");
-    const userInput = document.getElementById("userInput");
-    const sendBtn = document.getElementById("sendBtn");
+    // Initialize chat — runs immediately if DOM is already parsed, otherwise after DOMContentLoaded
+    function initChat() {
+      const chatBtn = document.getElementById("chatbot-btn");
+      const chatContainer = document.getElementById("chat-container");
+      const chatMessages = document.getElementById("chat-messages");
+      const userInput = document.getElementById("userInput");
+      const sendBtn = document.getElementById("sendBtn");
 
-    // Toggle chatbot visibility
-    chatBtn.addEventListener("click", () => {
-      chatContainer.style.display = 
-        chatContainer.style.display === "flex" ? "none" : "flex";
-    });
+      if (!chatBtn || !chatContainer || !chatMessages || !userInput || !sendBtn) {
+        console.warn('Chatbot: missing expected DOM elements — send button may not work.');
+        return;
+      }
 
-    sendBtn.addEventListener("click", sendMessage);
-    userInput.addEventListener("keypress", (e) => {
-      if (e.key === "Enter") sendMessage();
-    });
+      // Toggle chatbot visibility
+      chatBtn.addEventListener("click", () => {
+        chatContainer.style.display = 
+          chatContainer.style.display === "flex" ? "none" : "flex";
+      });
 
-    function appendMessage(sender, text) {
-      const div = document.createElement("div");
-      div.className = message ${sender};
-      div.textContent = text;
-      chatMessages.appendChild(div);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      sendBtn.addEventListener("click", (e) => { console.debug('sendBtn clicked', e); sendMessage(); });
+      // use keydown for reliable Enter detection
+      userInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { console.debug('Enter pressed in input'); sendMessage(); }
+      });
+
+      function appendMessage(sender, text) {
+        const div = document.createElement("div");
+        // use a safe class name with sender (user or bot)
+        div.className = `message ${sender}`;
+        div.textContent = text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      // expose to outer scope for sendMessage function
+      window._chatUtils = { appendMessage, chatMessages, userInput };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initChat);
+    } else {
+      // DOM already ready
+      initChat();
     }
 
     async function sendMessage() {
+      const utils = window._chatUtils;
+      if (!utils) return; // DOM not ready or elements missing
+
+      const { appendMessage, chatMessages, userInput } = utils;
       const text = userInput.value.trim();
       if (!text) return;
 

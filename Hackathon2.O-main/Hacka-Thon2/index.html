@@ -1269,43 +1269,7 @@ Join thousands of users who are achieving their goals faster and with less stres
             </div>
         </div>
 
-        <!-- ************************************ -->
-        <!-- 6. AI TUTOR (CHAT) MODAL - NEW -->
-        <!-- ************************************ -->
-        <div id="ai-tutor-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-            <div class="bg-white flex flex-col rounded-xl shadow-2xl w-full max-w-3xl m-0 md:m-4 h-full md:h-[90vh]">
-                <div class="flex justify-between items-center p-4 border-b border-gray-200">
-                    <h3 class="text-xl font-bold text-primary-blue flex items-center">
-                        <i data-lucide="message-square-more" class="w-6 h-6 mr-2"></i> AI Tutor (Q&A)
-                    </h3>
-                    <button onclick="closeAITutorModal()" class="text-gray-400 hover:text-gray-600">
-                        <i data-lucide="x" class="w-6 h-6"></i>
-                    </button>
-                </div>
-
-                <!-- Chat History Area -->
-                <div id="chat-history" class="flex-grow p-4 space-y-4 overflow-y-auto bg-app-bg">
-                    <!-- Initial AI Welcome Message -->
-                    <div class="flex justify-start">
-                        <div class="chat-message-ai p-4 max-w-xs md:max-w-md shadow-md">
-                            <i data-lucide="brain-circuit" class="w-4 h-4 mr-1 inline text-primary-blue"></i>
-                            Hello! I am your AI Tutor. I can help you with definitions, step-by-step solutions, and concept summaries for any subject. <strong>What do you want to learn today?</strong>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Chat Input Area -->
-                <div class="p-4 border-t border-gray-200 bg-white">
-                    <div class="flex items-center space-x-3">
-                        <input type="text" id="chat-input" placeholder="Ask your question (e.g., 'Explain photosynthesis')" 
-                               class="flex-grow p-3 border border-gray-300 rounded-full focus:ring-primary-blue focus:border-primary-blue">
-                        <button onclick="sendChatMessage()" class="bg-primary-blue text-white p-3 rounded-full hover:bg-blue-700 transition" aria-label="Send message">
-                            <i data-lucide="send" class="w-5 h-5"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <!-- AI Tutor modal removed — replaced by the dashboard-specific chatbot UI inserted at the end of the file -->
 
         <!-- ************************************ -->
         <!-- 7. GET HELP / MOCK MENTOR MODAL - NEW -->
@@ -1412,6 +1376,23 @@ Join thousands of users who are achieving their goals faster and with less stres
             
             // Re-render Lucide icons for the new view content
             lucide.createIcons(); 
+            // Update chatbot visibility when views change
+            if (typeof updateChatVisibility === 'function') updateChatVisibility();
+        }
+
+        // Show chatbot on all views except the landing view.
+        // Prefer the dashboard-specific chatbot if present, otherwise fall back to generic/course IDs.
+        function updateChatVisibility() {
+            try {
+                const chatBtn = document.getElementById('chatbot-button-dashboard') || document.getElementById('chatbot-button') || document.getElementById('chatbot-button-courses');
+                const chatModal = document.getElementById('chatbot-modal-dashboard') || document.getElementById('chatbot-modal') || document.getElementById('chatbot-modal-courses');
+                // detect which SPA view is currently visible
+                let visibleView = null;
+                Object.keys(views).forEach(k => { const v = views[k]; if (v && !v.classList.contains('hidden-view')) visibleView = k; });
+                const isLanding = (visibleView === 'landing');
+                if (chatBtn) chatBtn.style.display = isLanding ? 'none' : 'block';
+                if (chatModal && isLanding) chatModal.style.display = 'none';
+            } catch (e) { /* ignore if elements not present */ }
         }
 
         /**
@@ -1564,18 +1545,23 @@ Join thousands of users who are achieving their goals faster and with less stres
             authModal.classList.add('hidden');
         }
 
-        const aiTutorModal = document.getElementById('ai-tutor-modal');
+        // The dashboard chatbot modal is injected below. Reference it here so the existing
+        // openAITutorModal/closeAITutorModal functions keep working (they are used by UI buttons).
+        const aiTutorModal = document.getElementById('chatbot-modal-dashboard');
 
         function openAITutorModal() {
-            aiTutorModal.classList.remove('hidden');
+            const modal = document.getElementById('chatbot-modal-dashboard');
+            if (modal) modal.style.display = 'block';
             // Ensure icons are rendered in the modal content
             lucide.createIcons();
-            // Scroll to the latest message on open
-            chatHistoryContainer.scrollTop = chatHistoryContainer.scrollHeight;
+            // Scroll to the latest message on open (if chat history exists)
+            const mh = document.getElementById('chat-messages-dashboard');
+            if (mh && mh.parentElement) mh.parentElement.scrollTop = mh.parentElement.scrollHeight;
         }
 
         function closeAITutorModal() {
-            aiTutorModal.classList.add('hidden');
+            const modal = document.getElementById('chatbot-modal-dashboard');
+            if (modal) modal.style.display = 'none';
         }
 
         const getHelpModal = document.getElementById('get-help-modal');
@@ -1920,7 +1906,7 @@ Join thousands of users who are achieving their goals faster and with less stres
             }
         }
 
-        function sendChatMessage() {
+    async function sendChatMessage() {
             const input = document.getElementById('chat-input');
             const message = input.value.trim();
 
@@ -1930,11 +1916,80 @@ Join thousands of users who are achieving their goals faster and with less stres
             createChatMessage(message, 'user');
             input.value = ''; // Clear input
 
-            // 2. Mock AI response after a delay
-            setTimeout(() => {
-                const aiResponse = generateMockAIResponse(message);
-                createChatMessage(aiResponse, 'ai');
-            }, 800);
+            // 2. Before sending, ping server to see if backend is ready
+            showAIStatus('Checking server...');
+            try {
+                const ping = await fetch('/api/ping');
+                const pingJson = await ping.json();
+                if (!ping.ok || !pingJson || pingJson.status !== 'ok') {
+                    createChatMessage('Assistant unavailable (server ping failed).', 'ai');
+                    showAIStatus('Server offline');
+                    return;
+                }
+                showAIStatus(pingJson.geminiConfigured ? 'Connected' : 'No API key');
+            } catch (err) {
+                console.error('Ping failed', err);
+                createChatMessage('Assistant unavailable (cannot reach server).', 'ai');
+                showAIStatus('Ping error');
+                return;
+            }
+
+            // 3. Show loading indicator in the chat
+            const loadingId = `loading-${Date.now()}`;
+            createChatMessage('Thinking...', 'ai');
+
+            // 4. Send to backend /api/gemini
+            try {
+                const res = await fetch('/api/gemini', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ prompt: message }) });
+                if (!res.ok) {
+                    const txt = await res.text();
+                    console.error('Gemini proxy error', res.status, txt);
+                    createChatMessage('Assistant error: ' + (txt || res.statusText), 'ai');
+                    showAIStatus('Error');
+                    return;
+                }
+                const data = await res.json();
+                if (data && data.text) {
+                    createChatMessage(data.text, 'ai');
+                    showAIStatus('Connected');
+                } else if (data && data.error) {
+                    createChatMessage('Assistant error: ' + data.error, 'ai');
+                    showAIStatus('Error');
+                } else {
+                    // Fallback to mock response if server returns unexpected shape
+                    const aiResponse = generateMockAIResponse(message);
+                    createChatMessage(aiResponse, 'ai');
+                    showAIStatus('Fallback');
+                }
+            } catch (err) {
+                console.error('Network error sending to /api/gemini', err);
+                createChatMessage('Network error. Please try again later.', 'ai');
+                showAIStatus('Network error');
+            }
+        }
+
+        // Show status string in the AI modal header
+        function showAIStatus(text) {
+            const el = document.getElementById('ai-server-status');
+            if (!el) return;
+            el.textContent = text;
+        }
+
+        // Manual ping helper for the header button
+        async function checkServer() {
+            showAIStatus('Pinging...');
+            try {
+                const r = await fetch('/api/ping');
+                const j = await r.json();
+                if (r.ok && j && j.status === 'ok') {
+                    showAIStatus(j.geminiConfigured ? 'Connected' : 'No API key');
+                } else {
+                    showAIStatus('Server error');
+                }
+            } catch (e) {
+                console.error('Ping failed', e);
+                showAIStatus('Offline');
+            }
         }
 
         function generateMockAIResponse(userMessage) {
@@ -2038,28 +2093,162 @@ Join thousands of users who are achieving their goals faster and with less stres
 
     </script>
 
+<!-- Chatbot floating modal (dashboard) -->
+<div id="chatbot-modal" style="display:none;position:fixed;right:18px;bottom:90px;width:360px;max-width:90vw;background:white;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.2);z-index:100000;overflow:hidden;">
+    <div style="padding:10px;background:#f3f4ff;display:flex;justify-content:space-between;align-items:center">
+        <strong>AI Chat</strong>
+        <button id="chat-close" style="background:transparent;border:none;font-size:18px;cursor:pointer">✕</button>
+    </div>
+    <div id="chat-body" style="height:320px;overflow:auto;padding:12px;">
+        <div id="chat-messages"></div>
+    </div>
+    <div style="padding:10px;border-top:1px solid #eef2ff;background:#fff;display:flex;gap:8px;">
+        <input id="chat-input" placeholder="Ask me anything..." style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6e9ff;" />
+        <button id="chat-send" style="background:#6366f1;color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer">Send</button>
+    </div>
+</div>
+
+<script>
+    // Chatbot client handler - posts messages to /api/gemini
+    (function(){
+        const openBtn = document.getElementById('chat-open');
+        const modal = document.getElementById('chatbot-modal');
+        const closeBtn = document.getElementById('chat-close');
+        const sendBtn = document.getElementById('chat-send');
+        const input = document.getElementById('chat-input');
+        const messages = document.getElementById('chat-messages');
+
+        function appendMessage(text, from='ai'){
+            const el = document.createElement('div');
+            el.style.marginBottom = '8px';
+            el.style.padding = '8px';
+            el.style.borderRadius = '8px';
+            el.style.background = from==='user' ? '#eef2ff' : '#f8fafc';
+            el.innerText = text;
+            messages.appendChild(el);
+            messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+        }
+
+        if (openBtn) {
+            openBtn.addEventListener('click', ()=> modal.style.display = 'block');
+        }
+        closeBtn.addEventListener('click', ()=> modal.style.display = 'none');
+
+        async function send(){
+            const q = input.value.trim(); if(!q) return;
+            appendMessage(q, 'user'); input.value='';
+
+            try{
+                // Post to local server endpoint which should add the Gemini key server-side.
+                const res = await fetch('/api/gemini', {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({prompt: q})
+                });
+
+                if(res.ok){
+                    const data = await res.json();
+                    appendMessage(data.text || JSON.stringify(data));
+                } else {
+                    // fallback mock reply
+                    appendMessage('Sorry, the assistant is unavailable. (Fallback)');
+                }
+            }catch(err){
+                console.error(err);
+                appendMessage('Network error or server unavailable. (Fallback)');
+            }
+        }
+
+        sendBtn.addEventListener('click', send);
+        input.addEventListener('keypress', (e)=>{ if(e.key==='Enter') send(); });
+    })();
+</script>
+
 </body>
+
+<!-- Dashboard chatbot (courses-style) -->
+<div id="chatbot-button-dashboard" style="position:fixed;right:90px;bottom:18px;z-index:99999;">
+    <button id="chat-open-dashboard" title="Chat with Learnly" style="width:56px;height:56px;border-radius:999px;background:#10b981;color:white;border:none;box-shadow:0 10px 30px rgba(16,185,129,0.24);cursor:pointer;font-size:20px">💬</button>
+</div>
+
+<div id="chatbot-modal-dashboard" style="display:none;position:fixed;right:18px;bottom:90px;width:360px;max-width:90vw;background:white;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.2);z-index:100000;overflow:hidden;">
+    <div style="padding:10px;background:#ecfdf5;display:flex;justify-content:space-between;align-items:center">
+        <strong>AI Chat</strong>
+        <button id="chat-close-dashboard" style="background:transparent;border:none;font-size:18px;cursor:pointer">✕</button>
+    </div>
+    <div id="chat-body-dashboard" style="height:320px;overflow:auto;padding:12px;">
+        <div id="chat-messages-dashboard"></div>
+    </div>
+    <div style="padding:10px;border-top:1px solid #ecfdf5;background:#fff;display:flex;gap:8px;">
+        <input id="chat-input-dashboard" placeholder="Ask me anything..." style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6ffee;" />
+        <button id="chat-send-dashboard" style="background:#10b981;color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer">Send</button>
+    </div>
+</div>
+
+<script>
+    (function(){
+        const openBtn = document.getElementById('chat-open-dashboard');
+        const modal = document.getElementById('chatbot-modal-dashboard');
+        const closeBtn = document.getElementById('chat-close-dashboard');
+        const sendBtn = document.getElementById('chat-send-dashboard');
+        const input = document.getElementById('chat-input-dashboard');
+        const messages = document.getElementById('chat-messages-dashboard');
+
+        function appendMessage(text, from='ai'){
+            const el = document.createElement('div');
+            el.style.marginBottom = '8px';
+            el.style.padding = '8px';
+            el.style.borderRadius = '8px';
+            el.style.background = from==='user' ? '#ecfdf5' : '#f8fafc';
+            el.innerText = text;
+            messages.appendChild(el);
+            messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+        }
+
+        openBtn.addEventListener('click', ()=> modal.style.display = 'block');
+        closeBtn.addEventListener('click', ()=> modal.style.display = 'none');
+
+    // Use explicit server base if provided (helps when pages are served from a different origin)
+    const apiBase = (typeof window !== 'undefined' && window.BOT_API_BASE) ? window.BOT_API_BASE : 'http://localhost:3000';
+
+        async function send(){
+            const q = input.value.trim(); if(!q) return;
+            appendMessage(q, 'user'); input.value='';
+            try{
+                const res = await fetch(`${apiBase}/api/gemini`, {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({prompt: q})
+                });
+                if(res.ok){ const data = await res.json(); appendMessage(data.text || JSON.stringify(data)); }
+                else { const txt = await res.text(); console.error('API error', res.status, txt); appendMessage('Assistant error ('+res.status+'): '+ (txt || res.statusText)); }
+            }catch(err){ console.error('Fetch error', err); appendMessage('Network/server error: ' + (err.message || err)); }
+        }
+
+        sendBtn.addEventListener('click', send);
+        input.addEventListener('keypress', (e)=>{ if(e.key==='Enter') send(); });
+    })();
+</script>
+
 <script>
 // Robust smooth scroll for How It Works nav link
 function scrollToHowItWorks(e) {
-    var section = document.getElementById('how-it-works');
-    if (section) {
-        e.preventDefault();
-        section.scrollIntoView({ behavior: 'smooth' });
-        return false;
-    }
-    return true;
+        var section = document.getElementById('how-it-works');
+        if (section) {
+                e.preventDefault();
+                section.scrollIntoView({ behavior: 'smooth' });
+                return false;
+        }
+        return true;
 }
 
 // Robust smooth scroll for Features nav link
 function scrollToFeatures(e) {
-    var section = document.getElementById('features');
-    if (section) {
-        e.preventDefault();
-        section.scrollIntoView({ behavior: 'smooth' });
-        return false;
-    }
-    return true;
+        var section = document.getElementById('features');
+        if (section) {
+                e.preventDefault();
+                section.scrollIntoView({ behavior: 'smooth' });
+                return false;
+        }
+        return true;
 }
 </script>
 </html>

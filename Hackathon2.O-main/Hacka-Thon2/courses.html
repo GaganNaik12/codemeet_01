@@ -48,10 +48,153 @@
     </div>
   </main>
 
-  <div class="floating-logo" title="Open Emotion Tracker">
-    <a href="index.html#lesson">🙂</a>
+  <div class="floating-logo" id="et-button" title="Open Emotion Tracker" style="cursor:pointer">
+    <span id="et-emoji" style="font-size:24px;">🙂</span>
   </div>
 
-  <script>lucide.createIcons()</script>
+  <!-- Emotion Tracker Modal -->
+  <div id="et-modal" style="display:none; position:fixed; right:18px; bottom:90px; width:320px; background:white; border-radius:12px; box-shadow:0 12px 40px rgba(0,0,0,0.15); z-index:10000; overflow:hidden;">
+    <div style="padding:10px; display:flex; justify-content:space-between; align-items:center; background:#f1f5f9;">
+      <strong>Emotion Tracker</strong>
+      <button id="et-close" style="background:transparent;border:none;font-size:18px;cursor:pointer">✕</button>
+    </div>
+    <div style="padding:10px;">
+      <video id="et-video" autoplay playsinline muted style="width:100%; border-radius:8px; background:#000"></video>
+      <div id="et-msg" style="margin-top:8px; padding:8px; border-radius:8px; background:#eef2ff; color:#1f2937; font-weight:600; text-align:center;">Camera off</div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button id="et-start" style="flex:1;padding:8px;border-radius:8px;background:#10b981;color:white;border:none;cursor:pointer">Start</button>
+        <button id="et-stop" style="flex:1;padding:8px;border-radius:8px;background:#ef4444;color:white;border:none;cursor:pointer" disabled>Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    (function(){
+      const btn = document.getElementById('et-button');
+      const modal = document.getElementById('et-modal');
+      const close = document.getElementById('et-close');
+      const start = document.getElementById('et-start');
+      const stop = document.getElementById('et-stop');
+      const video = document.getElementById('et-video');
+      const msg = document.getElementById('et-msg');
+      let stream = null;
+      let mockTimer = null;
+
+      const messages = [
+        {text: 'Focus detected — Keep going! 💪', bg:'#ecfdf5', color:'#065f46'},
+        {text: 'Minor distraction — Breathe and refocus.', bg:'#fffbeb', color:'#92400e'},
+        {text: 'Confusion detected — Try the help button.', bg:'#fff1f2', color:'#991b1b'},
+        {text: 'High engagement — Great job!', bg:'#ecfeff', color:'#064e3b'}
+      ];
+
+      function openModal(){ modal.style.display='block'; }
+      function closeModal(){ modal.style.display='none'; }
+
+      btn.addEventListener('click', ()=>{ if(modal.style.display==='block') closeModal(); else openModal(); });
+      close.addEventListener('click', closeModal);
+
+      start.addEventListener('click', async ()=>{
+        try{
+          stream = await navigator.mediaDevices.getUserMedia({video:true});
+          video.srcObject = stream;
+          start.disabled = true; stop.disabled = false;
+          msg.textContent = 'Detecting...'; msg.style.background='';
+          let i=0;
+          mockTimer = setInterval(()=>{
+            const m = messages[i++ % messages.length];
+            msg.textContent = m.text; msg.style.background = m.bg; msg.style.color = m.color;
+            document.getElementById('et-emoji').textContent = m.text.includes('Focus') ? '😄' : (m.text.includes('engagement') ? '🤩' : (m.text.includes('distraction') ? '😕' : '😐'));
+          }, 4000);
+        }catch(err){ console.error(err); msg.textContent='Camera access denied'; }
+      });
+
+      stop.addEventListener('click', ()=>{
+        if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+        if(mockTimer){ clearInterval(mockTimer); mockTimer=null; }
+        video.srcObject = null; start.disabled=false; stop.disabled=true; msg.textContent='Camera off'; msg.style.background=''; document.getElementById('et-emoji').textContent='🙂';
+      });
+    })();
+  </script>
+  <!-- Chatbot floating button + modal (courses) -->
+  <div id="chatbot-button-courses" style="position:fixed;right:90px;bottom:18px;z-index:99999;">
+    <button id="chat-open-courses" title="Chat with Learnly" style="width:56px;height:56px;border-radius:999px;background:#10b981;color:white;border:none;box-shadow:0 10px 30px rgba(16,185,129,0.24);cursor:pointer;font-size:20px">💬</button>
+  </div>
+
+  <div id="chatbot-modal-courses" style="display:none;position:fixed;right:18px;bottom:90px;width:360px;max-width:90vw;background:white;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.2);z-index:100000;overflow:hidden;">
+    <div style="padding:10px;background:#ecfdf5;display:flex;justify-content:space-between;align-items:center">
+      <strong>AI Chat</strong>
+      <button id="chat-close-courses" style="background:transparent;border:none;font-size:18px;cursor:pointer">✕</button>
+    </div>
+    <div id="chat-body-courses" style="height:320px;overflow:auto;padding:12px;">
+      <div id="chat-messages-courses"></div>
+    </div>
+    <div style="padding:10px;border-top:1px solid #ecfdf5;background:#fff;display:flex;gap:8px;">
+      <input id="chat-input-courses" placeholder="Ask me anything..." style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6ffee;" />
+      <button id="chat-send-courses" style="background:#10b981;color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer">Send</button>
+    </div>
+  </div>
+
+  <!--
+    Server-side integration note:
+    - Do NOT place your Gemini API key in client-side code. Create a server endpoint (e.g. POST /api/gemini)
+      that accepts { prompt } in the request body and calls the Gemini / Google Generative API using the
+      API key stored securely on the server (environment variable).
+
+    Example (Node + Express pseudo-code):
+      // server.js
+      // process.env.GEMINI_API_KEY should be set on the server and never committed
+      app.post('/api/gemini', async (req, res) => {
+        const prompt = req.body.prompt || '';
+        // call Gemini / Google generative API here with your server-side key
+        // fetch('https://generative.googleapis.com/v1beta3/models/YOUR_MODEL:generate', {...})
+        // return { text: assistantText }
+      });
+
+    This client will POST to /api/gemini and expects a JSON { text: '...' } response.
+  -->
+
+  <script>
+    (function(){
+      const openBtn = document.getElementById('chat-open-courses');
+      const modal = document.getElementById('chatbot-modal-courses');
+      const closeBtn = document.getElementById('chat-close-courses');
+      const sendBtn = document.getElementById('chat-send-courses');
+      const input = document.getElementById('chat-input-courses');
+      const messages = document.getElementById('chat-messages-courses');
+
+      function appendMessage(text, from='ai'){
+        const el = document.createElement('div');
+        el.style.marginBottom = '8px';
+        el.style.padding = '8px';
+        el.style.borderRadius = '8px';
+        el.style.background = from==='user' ? '#ecfdf5' : '#f8fafc';
+        el.innerText = text;
+        messages.appendChild(el);
+        messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+      }
+
+      openBtn.addEventListener('click', ()=> modal.style.display = 'block');
+      closeBtn.addEventListener('click', ()=> modal.style.display = 'none');
+
+  const apiBase = (typeof window !== 'undefined' && window.BOT_API_BASE) ? window.BOT_API_BASE : 'http://localhost:3000';
+
+      async function send(){
+        const q = input.value.trim(); if(!q) return;
+        appendMessage(q, 'user'); input.value='';
+        try{
+          const res = await fetch(`${apiBase}/api/gemini`, {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({prompt: q})
+          });
+          if(res.ok){ const data = await res.json(); appendMessage(data.text || JSON.stringify(data)); }
+          else { const txt = await res.text(); console.error('API error', res.status, txt); appendMessage(`Assistant error (${res.status}): ${txt || res.statusText}`); }
+        }catch(err){ console.error('Fetch error', err); appendMessage('Network/server error: ' + (err.message || err)); }
+      }
+
+      sendBtn.addEventListener('click', send);
+      input.addEventListener('keypress', (e)=>{ if(e.key==='Enter') send(); });
+    })();
+  </script>
 </body>
 </html>
