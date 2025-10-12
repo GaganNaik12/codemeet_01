@@ -238,8 +238,9 @@ height: 100%;
             display: none;
             flex-direction: column;
             position: fixed;
-            bottom: 90px;
+            top: 50%;
             right: 20px;
+            transform: translateY(-50%);
             width: 350px;
             height: 500px;
             background: white;
@@ -1436,25 +1437,21 @@ Join thousands of users who are achieving their goals faster and with less stres
         </div>
         
         <!-- Floating AI Chatbot -->
-        <button id="chatbot-btn">💬</button>
-
-        <div id="chat-container">
-            <div id="chat-header">
-                <span>Learnly AI Assistant</span>
-            </div>
-            <div id="chat-messages">
-                <div class="message bot">
-                    Hello! I'm your Learnly AI Assistant. How can I help you with your studies today?
-                </div>
-            </div>
-            <div id="chat-input">
-                <input type="text" id="userInput" placeholder="Ask me anything..." autocomplete="off" />
-                <button id="sendBtn">
-                    <i data-lucide="send" class="w-4 h-4"></i>
-                </button>
-                <button id="closeBtn">✖</button>
-            </div>
+        <body>
+    <div class="chat-wrapper">
+        <div class="chat-container hidden" id="chatContainer">
+            <div class="chat-header">AI Assistent</div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <form class="chat-input" id="chatForm">
+                <textarea id="userInput" placeholder="Type your message..." required></textarea>
+                <button type="submit">Send</button>
+            </form>
         </div>
+    </div>
+
+    <!-- Floating AI chat assets (centralized) -->
+    <link rel="stylesheet" href="ai-chat.css">
+    <script src="ai-chat.js" defer></script>
         
         <!-- End dashboard-view -->
 
@@ -1513,11 +1510,6 @@ Join thousands of users who are achieving their goals faster and with less stres
                             <i data-lucide="webcam" class="w-5 h-5 mr-2 text-primary-blue"></i> Engagement Tracker 
                         </h3>
                         
-                        <!-- Camera Control Button -->
-                        <button id="start-camera-button" onclick="startEmotionTracking()" class="w-full bg-green-500 text-white p-3 rounded-lg font-semibold hover:bg-green-600 transition mb-4 flex items-center justify-center">
-                            <i data-lucide="video" class="w-5 h-5 mr-2 inline"></i> Start Emotion Tracker
-                        </button>
-
                         <!-- Video Feed Area -->
                         <video id="video-feed" class="w-full rounded-xl hidden border-2 border-primary-blue shadow-lg" autoplay playsinline style="transform: scaleX(-1);"></video>
                         
@@ -1785,7 +1777,8 @@ Join thousands of users who are achieving their goals faster and with less stres
         let quizScore = 0;
         let quizOptionsContainer;
 
-        const chatHistoryContainer = document.getElementById('chat-history');
+    // chatMessages is the visible container on this page; fallback to chat-history for other pages
+    const chatHistoryContainer = document.getElementById('chatMessages') || document.getElementById('chat-history');
 
         /**
          * Switches the active view (page) in the single-page application structure.
@@ -1871,12 +1864,17 @@ Join thousands of users who are achieving their goals faster and with less stres
             // Render all Lucide icons on initial load (for landing/dashboard view parts)
             lucide.createIcons();
             
-            // Set up event listeners for chat input
-            document.getElementById('chat-input').addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    sendChatMessage();
-                }
-            });
+            // Set up event listeners for chat input (support either `userInput` or `chat-input` ids)
+            (function(){
+                const _ui = document.getElementById('userInput') || document.getElementById('chat-input');
+                if (!_ui) return;
+                _ui.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        sendChatMessage();
+                    }
+                });
+            })();
         }
         
         /**
@@ -2305,81 +2303,92 @@ Join thousands of users who are achieving their goals faster and with less stres
 
             const messageBubble = document.createElement('div');
             messageBubble.className = `p-4 max-w-xs md:max-w-md shadow-md ${sender === 'user' ? 'chat-message-user' : 'chat-message-ai'}`;
-            messageBubble.innerHTML = sender === 'ai' ? `<i data-lucide="brain-circuit" class="w-4 h-4 mr-1 inline text-primary-blue"></i> ${text}` : text;
+            if (sender === 'ai' && text === 'Thinking...') {
+                // show typing indicator for placeholder
+                messageBubble.innerHTML = `
+                    <div class="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>`;
+            } else {
+                messageBubble.innerHTML = sender === 'ai' ? `<i data-lucide="brain-circuit" class="w-4 h-4 mr-1 inline text-primary-blue"></i> ${text}` : text;
+            }
 
             messageWrapper.appendChild(messageBubble);
             chatHistoryContainer.appendChild(messageWrapper);
             lucide.createIcons(); // Render the AI icon if present
-            
             // Scroll to bottom
             chatHistoryContainer.scrollTop = chatHistoryContainer.scrollHeight;
-            
+
             // Render KaTeX for AI messages that contain math
-             if (sender === 'ai' && window.renderMathInElement) {
+            if (sender === 'ai' && window.renderMathInElement && text !== 'Thinking...') {
                 renderMathInElement(messageBubble, { delimiters: [
                     {left: "$$", right: "$$", display: true},
                     {left: "$", right: "$", display: false},
                 ]});
             }
+
+            // Return the wrapper so callers can replace/update it later
+            return messageWrapper;
         }
 
         function sendChatMessage() {
-            const input = document.getElementById('chat-input');
-            const message = input.value.trim();
-
+            const input = document.getElementById('userInput') || document.getElementById('chat-input');
+            const message = input ? input.value.trim() : '';
             if (message === '') return;
 
             // 1. Display user message
             createChatMessage(message, 'user');
-            input.value = ''; // Clear input
+            if (input) input.value = '';
 
-            // 2. Display a placeholder AI message and then attempt to call the local server first
-            const aiBubble = createChatMessage('Thinking...', 'ai');
+            // 2. Display placeholder AI message and capture its wrapper so we can update it
+            const aiWrapper = createChatMessage('Thinking...', 'ai');
 
-            // Helper to update bubble with text
-            const updateBubble = (text) => {
-                aiBubble.innerHTML = `<i data-lucide="brain-circuit" class="w-4 h-4 mr-1 inline text-primary-blue"></i> ${text}`;
-                lucide.createIcons();
-                if (window.renderMathInElement) renderMathInElement(aiBubble, { delimiters: [ {left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false} ] });
+            // small helper to update the wrapper's bubble
+            const replaceAi = (text) => {
+                try {
+                    const bubble = aiWrapper.querySelector('div');
+                    bubble.innerHTML = `<i data-lucide="brain-circuit" class="w-4 h-4 mr-1 inline text-primary-blue"></i> ${text}`;
+                    lucide.createIcons();
+                    if (window.renderMathInElement) renderMathInElement(bubble, { delimiters: [ {left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false} ] });
+                    chatHistoryContainer.scrollTop = chatHistoryContainer.scrollHeight;
+                } catch (e) {
+                    console.warn('Could not replace AI bubble', e);
+                }
             };
 
-            // Try contacting the local ai-chatbot-project server at /api/chat
             (async () => {
+                // 2a: Try the local server endpoint (/api/chat)
                 try {
-                    const resp = await fetch('/api/chat', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ message })
-                    });
-
+                    // call local Flask server implemented in app2.py (runs on port 5001)
+                    const resp = await fetch('http://127.0.0.1:5001/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message }) });
                     if (resp.ok) {
                         const data = await resp.json();
-                        if (data && data.reply) {
-                            updateBubble(data.reply);
-                            return;
-                        }
+                        if (data && data.reply) { replaceAi(data.reply); return; }
                     } else {
-                        console.warn('Local server returned non-ok:', resp.status);
+                        const t = await resp.text().catch(()=>null);
+                        console.warn('Local server returned non-ok:', resp.status, t);
+                        replaceAi('Error: local server returned ' + resp.status);
+                        return;
                     }
                 } catch (err) {
-                    console.warn('Local ai server not reachable, falling back:', err.message);
+                    console.warn('Local ai server not reachable, falling back:', err && err.message ? err.message : err);
                 }
 
-                // If local server didn't respond, try OpenAI via stored key
+                // 2b: Try external API (OpenAI-like helper) if API key present
                 try {
-                    const apiKey = getStoredApiKey();
+                    const apiKey = (typeof getStoredApiKey === 'function') ? getStoredApiKey() : null;
                     if (apiKey) {
                         const aiText = await sendToAI(message, apiKey);
-                        updateBubble(aiText);
+                        replaceAi(aiText);
                         return;
                     }
                 } catch (err) {
                     console.error('OpenAI request failed:', err);
                 }
 
-                // Last fallback: built-in mock responses
+                // 2c: Last fallback: built-in mock
                 const aiResponse = generateMockAIResponse(message);
-                updateBubble(aiResponse);
+                replaceAi(aiResponse);
             })();
         }
 
@@ -2407,215 +2416,68 @@ Join thousands of users who are achieving their goals faster and with less stres
         // 9. EMOTION TRACKER (MOCK)
         // ************************************
 
-        let mockEmotionTimer;
-        let videoFeed = document.getElementById('video-feed');
-        let engagementMessage = document.getElementById('engagement-message');
-        let startCameraButton = document.getElementById('start-camera-button');
-        
+        // New Emotion Tracker integration using the floating ET widget
+    let videoFeed = document.getElementById('video-feed');
+    let engagementMessage = document.getElementById('engagement-message');
+    // startCameraButton may not exist on this layout (we removed it from landing/dashboard)
+    let startCameraButton = document.getElementById('start-camera-button');
+
         function startEmotionTracking() {
-             if (mockEmotionTimer) {
-                stopEmotionTracking();
-                return;
-            }
+            // Ensure the floating widget is available
+            if (window.ET && typeof window.ET.start === 'function') {
+                // If the widget is visible and running, stop it instead
+                                const btnText = startCameraButton ? startCameraButton.textContent.trim() : '';
+                                if (btnText === 'Stop Emotion Tracker') {
+                                        window.ET.stop();
+                                        if (startCameraButton) {
+                                            startCameraButton.textContent = 'Start Emotion Tracker';
+                                            startCameraButton.classList.remove('bg-red-500', 'hover:bg-red-600');
+                                            startCameraButton.classList.add('bg-green-500', 'hover:bg-green-600');
+                                        }
+                                        if (videoFeed) videoFeed.classList.add('hidden');
+                                        engagementMessage.innerHTML = 'Camera is off. Click above to begin tracking.';
+                                        engagementMessage.className = 'p-3 text-sm font-semibold rounded-lg bg-blue-100 text-blue-700 transition duration-500 mt-4';
+                                        lucide.createIcons();
+                                        return;
+                                }
 
-            // 1. Mock Camera Initialization
-            // In a real application, this would prompt the user for camera access.
-            startCameraButton.textContent = 'Stop Emotion Tracker';
-            startCameraButton.classList.remove('bg-green-500', 'hover:bg-green-600');
-            startCameraButton.classList.add('bg-red-500', 'hover:bg-red-600');
-            videoFeed.classList.remove('hidden');
-            
-            // Try to start the real camera stream (for a more realistic feel in modern browsers)
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                navigator.mediaDevices.getUserMedia({ video: true })
-                    .then(stream => {
-                        videoFeed.srcObject = stream;
-                    })
-                    .catch(err => {
-                        console.error("Could not access camera (mocking video feed): ", err);
-                        // Fallback message
-                        engagementMessage.innerHTML = 'Error: Could not access camera. Mocking engagement data.';
-                        videoFeed.poster = 'https://placehold.co/400x250/F0F4F9/1C6FEB?text=Mock+Video+Feed'; // Use a placeholder image
-                    });
-            } else {
-                 engagementMessage.innerHTML = 'Browser does not support camera. Mocking engagement data.';
-                 videoFeed.poster = 'https://placehold.co/400x250/F0F4F9/1C6FEB?text=Mock+Video+Feed';
-            }
-
-            // 2. Start Mock Engagement Tracking
-            let cycle = 0;
-            const messages = [
-                { msg: 'Focus detected! Keep up the great work. 💪', style: 'bg-green-100 text-green-700', icon: 'zap' },
-                { msg: 'Minor distraction detected. Re-focus on the key points.', style: 'bg-yellow-100 text-yellow-700', icon: 'alert-triangle' },
-                { msg: 'Confusion detected. Try clicking "I don\'t understand" for a personalized analogy!', style: 'bg-red-100 text-red-700', icon: 'frown' },
-                { msg: 'High engagement. You are mastering this concept!', style: 'bg-green-200 text-green-800', icon: 'check-circle' }
-            ];
-
-            mockEmotionTimer = setInterval(() => {
-                const message = messages[cycle % messages.length];
-                engagementMessage.innerHTML = `<i data-lucide="${message.icon}" class="w-4 h-4 mr-1 inline"></i> ${message.msg}`;
-                engagementMessage.className = `p-3 text-sm font-semibold rounded-lg transition duration-500 mt-4 ${message.style}`;
+                // Start ET and show UI hints
+                window.ET.start().then?.(() => {});
+                                if (startCameraButton) {
+                                    startCameraButton.textContent = 'Stop Emotion Tracker';
+                                    startCameraButton.classList.remove('bg-green-500', 'hover:bg-green-600');
+                                    startCameraButton.classList.add('bg-red-500', 'hover:bg-red-600');
+                                }
+                if (videoFeed) videoFeed.classList.remove('hidden');
+                engagementMessage.innerHTML = 'Analyzing...';
+                engagementMessage.className = 'p-3 text-sm font-semibold rounded-lg bg-green-50 text-green-800 transition duration-500 mt-4';
                 lucide.createIcons();
-                cycle++;
-            }, 5000); // New status every 5 seconds
+            } else {
+                // fallback to legacy behavior if ET not loaded
+                console.warn('ET not available - falling back to mock');
+            }
         }
 
         function stopEmotionTracking() {
-            if (mockEmotionTimer) {
-                clearInterval(mockEmotionTimer);
-                mockEmotionTimer = null;
-            }
-            
-            // Stop real camera stream if it was active
-            if (videoFeed.srcObject) {
-                videoFeed.srcObject.getTracks().forEach(track => track.stop());
-                videoFeed.srcObject = null;
-            }
-            
-            startCameraButton.textContent = 'Start Emotion Tracker';
-            startCameraButton.classList.remove('bg-red-500', 'hover:bg-red-600');
-            startCameraButton.classList.add('bg-green-500', 'hover:bg-green-600');
-            videoFeed.classList.add('hidden');
-            
-            engagementMessage.innerHTML = 'Camera is off. Click above to begin tracking.';
-            engagementMessage.className = 'p-3 text-sm font-semibold rounded-lg bg-blue-100 text-blue-700 transition duration-500 mt-4';
-            lucide.createIcons();
-        }
-
-    </script>
-
-    <!-- Gemini AI Chatbot Integration -->
-    <script>
-        // Gemini API Configuration
-        const GEMINI_API_KEY = 'AIzaSyB_xJG_4DFe9ecDxrIqJj8gI9rOy11ROio'; // Replace with your actual API key
-        const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`;
-
-        // Chatbot elements
-        const chatBtn = document.getElementById("chatbot-btn");
-        const chatContainer = document.getElementById("chat-container");
-        const chatMessages = document.getElementById("chat-messages");
-        const userInput = document.getElementById("userInput");
-        const sendBtn = document.getElementById("sendBtn");
-        const closeBtn = document.getElementById("closeBtn");
-
-        // Toggle chat visibility
-        const toggleChat = () => {
-            const isHidden = chatContainer.style.display === "none" || chatContainer.style.display === "";
-            if (isHidden) {
-                chatContainer.style.display = "flex";
-                userInput.focus();
+            if (window.ET && typeof window.ET.stop === 'function') {
+                window.ET.stop();
+                                if (startCameraButton) {
+                                    startCameraButton.textContent = 'Start Emotion Tracker';
+                                    startCameraButton.classList.remove('bg-red-500', 'hover:bg-red-600');
+                                    startCameraButton.classList.add('bg-green-500', 'hover:bg-green-600');
+                                }
+                if (videoFeed) videoFeed.classList.add('hidden');
+                engagementMessage.innerHTML = 'Camera is off. Click above to begin tracking.';
+                engagementMessage.className = 'p-3 text-sm font-semibold rounded-lg bg-blue-100 text-blue-700 transition duration-500 mt-4';
                 lucide.createIcons();
-            } else {
-                chatContainer.style.display = "none";
-            }
-        };
-
-        // Event listeners
-        chatBtn.addEventListener("click", toggleChat);
-        closeBtn.addEventListener("click", toggleChat);
-
-        // Function to append message to chat
-        function appendMessage(sender, text) {
-            const messageDiv = document.createElement("div");
-            messageDiv.className = `message ${sender}`;
-            
-            // Add typing indicator for bot messages
-            if (sender === 'bot' && text === 'Thinking...') {
-                messageDiv.innerHTML = `
-                    <div class="typing-indicator">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </div>
-                `;
-            } else {
-                messageDiv.textContent = text;
-            }
-            
-            chatMessages.appendChild(messageDiv);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        // Function to call Gemini API
-        async function callGeminiAPI(userMessage) {
-            try {
-                const response = await fetch(GEMINI_API_URL, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        contents: [{
-                            parts: [{
-                                text: `You are Learnly AI Tutor, a helpful educational assistant for the Learnly platform. Provide clear, educational responses focused on learning and studying. Be concise but informative. Help students with academic subjects, study techniques, and learning strategies. User question: ${userMessage}`
-                            }]
-                        }]
-                    })
-                });
-
-                if (!response.ok) {
-                    throw new Error(`API request failed with status ${response.status}`);
-                }
-
-                const data = await response.json();
-                
-                if (data.candidates && data.candidates[0] && data.candidates[0].content) {
-                    return data.candidates[0].content.parts[0].text;
-                } else {
-                    throw new Error('Invalid response format from Gemini API');
-                }
-                
-            } catch (error) {
-                console.error('Gemini API Error:', error);
-                return "I apologize, but I'm having trouble connecting to the AI service right now. Please try again later or check your API key configuration.";
             }
         }
 
-        // Send message function
-        async function sendMessage() {
-            const text = userInput.value.trim();
-            if (!text) return;
-
-            // Add user message
-            appendMessage("user", text);
-            userInput.value = "";
-            
-            // Disable input while processing
-            userInput.disabled = true;
-            sendBtn.disabled = true;
-
-            // Add typing indicator
-            appendMessage("bot", "Thinking...");
-
-            try {
-                // Call Gemini API
-                const botResponse = await callGeminiAPI(text);
-                
-                // Remove typing indicator and add actual response
-                chatMessages.removeChild(chatMessages.lastChild);
-                appendMessage("bot", botResponse);
-                
-            } catch (error) {
-                console.error('Error:', error);
-                chatMessages.removeChild(chatMessages.lastChild);
-                appendMessage("bot", "Sorry, I encountered an error. Please try again.");
-            } finally {
-                // Re-enable input
-                userInput.disabled = false;
-                sendBtn.disabled = false;
-                userInput.focus();
-            }
-        }
-
-        // Event listeners for sending messages
-        sendBtn.addEventListener("click", sendMessage);
-        userInput.addEventListener("keypress", (e) => {
-            if (e.key === "Enter") sendMessage();
-        });
-
-        // Initialize Lucide icons for the chatbot
-        lucide.createIcons();
     </script>
+
+    <!-- Emotion tracker assets -->
+    <link rel="stylesheet" href="emotion-tracker.css">
+    <script src="emotion-tracker.js"></script>
 
 </body>
 <script>

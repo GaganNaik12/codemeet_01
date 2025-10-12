@@ -1,0 +1,42 @@
+/* Floating emotion tracker widget */
+.et-widget {
+  position: fixed;
+  right: 20px;
+  /* place widget above the floating button (floating button sits at bottom:20px, widget sits above it) */
+  bottom: 86px;
+  width: 320px;
+  max-width: calc(100% - 40px);
+  background: rgba(255,255,255,0.95);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  overflow: hidden;
+  z-index: 99999;
+  font-family: Arial, sans-serif;
+}
+.et-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: linear-gradient(90deg,#4f46e5,#06b6d4);
+  color: white;
+}
+.et-body { padding: 8px; }
+.et-video { width: 100%; background: #000; display:block; }
+.et-controls { display:flex; gap:8px; margin-top:8px; }
+.et-btn { padding:6px 8px; border-radius:6px; border:none; cursor:pointer; }
+.et-btn.primary { background:#10b981; color:white; }
+.et-btn.warn { background:#ef4444; color:white; }
+.et-floating-button { position: fixed; right: 20px; bottom: 20px; width:56px; height:56px; border-radius:50%; background:#ffd54a; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px rgba(0,0,0,0.15); z-index:99998; cursor:pointer; font-size:22px; }
+.et-floating-button .et-status-dot { position:absolute; right:4px; bottom:4px; width:12px; height:12px; border-radius:50%; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.12); }
+.et-floating-button.et-relaxed { background: linear-gradient(135deg,#a7f3d0,#93c5fd); }
+.et-floating-button.et-engaged { background: linear-gradient(135deg,#60a5fa,#34d399); }
+.et-floating-button.et-drowsy { background: linear-gradient(135deg,#fbcfe8,#fda4af); }
+.et-floating-button.et-excited { background: linear-gradient(135deg,#fed7aa,#fca5a5); }
+.et-floating-button.et-neutral { background: linear-gradient(135deg,#f3f4f6,#e5e7eb); }
+.et-floating-button.et-relaxed .et-status-dot { background:#10b981; }
+.et-floating-button.et-engaged .et-status-dot { background:#06b6d4; }
+.et-floating-button.et-drowsy .et-status-dot { background:#f97316; }
+.et-floating-button.et-excited .et-status-dot { background:#ef4444; }
+.et-floating-button.et-neutral .et-status-dot { background:#9ca3af; }
+.et-hidden { display:none !important; }

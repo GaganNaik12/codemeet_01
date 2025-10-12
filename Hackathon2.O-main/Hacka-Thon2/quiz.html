@@ -98,6 +98,7 @@
             color: #3b82f6;
         }
     </style>
+    <link rel="stylesheet" href="ai-chat.css">
 </head>
 <body class="bg-app-bg min-h-screen">
     <!-- Quiz Header (Dashboard Style) -->
@@ -673,6 +674,7 @@
                 <div class="flex items-start">
                     <i class="fas fa-lightbulb text-yellow-500 mt-1 mr-3"></i>
                     <div>
+                        <script src="ai-chat.js" defer></script>
                         <p class="font-semibold text-gray-800">AI Tip:</p>
                         <p>${randomInsight}</p>
                     </div>
@@ -836,5 +838,20 @@
         // Initialize the quiz when the page loads
         document.addEventListener('DOMContentLoaded', initQuizSection);
     </script>
+            <!-- Chatbot snippet -->
+            <button id="chatbot-btn">💬</button>
+
+            <div id="chat-container" style="display:none;">
+                <div id="chat-header">Learnly AI Assistant</div>
+                <div id="chat-messages">
+                    <div class="message bot">Hello! I'm your Learnly AI Assistant. How can I help you with your studies today?</div>
+                </div>
+                <div id="chat-input">
+                    <input type="text" id="userInput" placeholder="Ask me anything..." autocomplete="off" />
+                    <button id="sendBtn"><i data-lucide="send" class="w-4 h-4"></i></button>
+                    <button id="closeBtn">✖</button>
+                </div>
+            </div>
+            <!-- legacy chatbot removed; ai-chat handles floating chat -->
 </body>
 </html>
